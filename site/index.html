@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Wrapped: your year with Claude Code, as a video</title>
+<meta name="description" content="Turn your Claude Code history into a Spotify Wrapped-style video and share cards. Runs 100% on your machine: free, open source, nothing is uploaded.">
+<meta property="og:title" content="Claude Wrapped">
+<meta property="og:description" content="Your year with Claude Code as a video and share cards. 100% local, free, open source.">
+<meta property="og:image" content="https://claude-wrapped.rossmel.com/assets/og.jpg">
+<meta property="og:url" content="https://claude-wrapped.rossmel.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Unbounded";src:url(fonts/Unbounded-Variable.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/JetBrainsMono-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/JetBrainsMono-Bold.ttf);font-weight:700;font-display:swap}
+:root{--bg:#17171a;--lime:#c8f07a;--lilac:#a9a4ff;--coral:#ff9f93;--sky:#8fd9ff;--sun:#ffd978;--dim:rgba(255,255,255,.7);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:#fff;font-family:"JetBrains Mono",monospace;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(520px 520px at 88% 6%,rgba(169,164,255,.55),transparent 70%),
+ radial-gradient(640px 520px at 4% 46%,rgba(200,240,122,.28),transparent 70%),
+ radial-gradient(700px 600px at 96% 88%,rgba(255,159,147,.4),transparent 70%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.2;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:"Unbounded",sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+h1{font-size:clamp(40px,7.4vw,88px)}
+h2{font-size:clamp(28px,4.4vw,48px);margin-bottom:18px}
+h3{font-size:20px;margin-bottom:8px}
+.accent{color:var(--lime)}
+.dim{color:var(--dim)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+nav .logo{font-family:"Unbounded";font-weight:800;text-decoration:none;font-size:15px;letter-spacing:-.02em}
+nav .right{display:flex;gap:18px;align-items:center;font-size:14px}
+nav a{text-decoration:none;opacity:.85}nav a:hover{opacity:1}
+.lang{background:none;border:1px solid var(--line);color:#fff;font:700 13px "JetBrains Mono";padding:6px 12px;border-radius:99px;cursor:pointer}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:36px 0 80px}
+.hero p.lead{font-size:19px;margin:24px 0 32px;max-width:540px;color:rgba(255,255,255,.86)}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:15px 26px;border-radius:99px;font:700 15px "JetBrains Mono";text-decoration:none;border:1px solid var(--line)}
+.btn.main{background:var(--lime);color:#111;border-color:var(--lime)}
+.tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;font-size:13px;color:var(--dim)}
+.tags span{border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+.phone{position:relative;max-width:340px;margin:0 auto;border-radius:44px;padding:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);box-shadow:0 40px 100px rgba(0,0,0,.55);transform:rotate(2.5deg)}
+.phone video,.phone img{display:block;width:100%;border-radius:34px;aspect-ratio:9/16;background:#000;object-fit:cover}
+.sound{position:absolute;bottom:26px;right:26px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;font:700 13px "JetBrains Mono";padding:8px 14px;cursor:pointer;backdrop-filter:blur(8px)}
+section{padding:70px 0}
+.cards{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 24px 30px;margin:0 -24px;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.cards img{flex:none;width:min(300px,72vw);border-radius:26px;scroll-snap-align:center;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px}
+.panel{background:rgba(20,20,24,.62);border:1px solid var(--line);border-radius:28px;padding:28px;backdrop-filter:blur(14px)}
+.panel .n{font-family:"Unbounded";font-weight:800;font-size:44px;color:var(--lilac);line-height:1;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin:26px 0 14px}
+.tab{background:none;border:1px solid var(--line);color:#fff;font:700 14px "JetBrains Mono";padding:9px 18px;border-radius:99px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--lime);color:#111;border-color:var(--lime)}
+pre{position:relative;background:rgba(10,10,12,.8);border:1px solid var(--line);border-radius:22px;padding:22px 24px;font-size:15px;line-height:1.8;overflow-x:auto;color:#e8e8ea}
+pre .c{color:var(--dim)}
+.copy{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.1);border:1px solid var(--line);color:#fff;border-radius:99px;font:700 12px "JetBrains Mono";padding:5px 12px;cursor:pointer}
+ul.check{list-style:none;padding:0;display:grid;gap:12px;margin-top:18px}
+ul.check li{padding-left:34px;position:relative}
+ul.check li::before{content:"✓";position:absolute;left:0;color:var(--lime);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:700;font-size:17px}
+details p{margin-top:10px;color:rgba(255,255,255,.82)}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:26px;font-size:14px}
+.scenes div{border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:rgba(20,20,24,.5)}
+.scenes b{color:var(--sun);margin-right:8px}
+footer{padding:50px 0 70px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+code{background:rgba(255,255,255,.1);padding:1px 7px;border-radius:8px;font-size:.92em}
+@media(max-width:860px){.hero,.two{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.phone{transform:none}nav .hide{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="logo" href="#top">claude&nbsp;wrapped</a>
+  <div class="right">
+    <a class="hide" href="#how" data-i="nav_how">How it works</a>
+    <a class="hide" href="#privacy" data-i="nav_privacy">Privacy</a>
+    <a href="https://github.com/rossmelabasto/ross_claude_wrapped" rel="noopener">GitHub</a>
+    <button class="lang" id="lang" aria-label="Language">ES</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div>
+    <h1><span data-i="h1a">Your year with</span> <span class="accent" data-i="h1b">Claude Code</span>, <span data-i="h1c">wrapped.</span></h1>
+    <p class="lead" data-i="lead">A video and share cards of how you really worked: messages, night hours, streaks, your favourite tools. It runs on your computer, reads nothing but your own history, and uploads nothing.</p>
+    <div class="btns">
+      <a class="btn main" href="#install" data-i="cta_get">Make yours</a>
+      <a class="btn" href="#cards" data-i="cta_cards">See the cards</a>
+    </div>
+    <div class="tags"><span data-i="tag1">free &amp; open source</span><span data-i="tag2">100% local</span><span data-i="tag3">EN / ES</span><span data-i="tag4">own music</span></div>
+  </div>
+  <div class="phone">
+    <video id="demo" playsinline muted loop autoplay preload="metadata" poster="assets/poster.jpg"><source src="assets/demo-en.mp4" type="video/mp4"></video>
+    <button class="sound" id="sound" data-i="sound">▶ sound on</button>
+  </div>
+</header>
+
+<section id="cards">
+  <h2 data-i="cards_h">Cards made to be shared</h2>
+  <p class="dim" data-i="cards_p">Six cards in story (9:16) and post (4:5) sizes. They are generated by the same command as the video. Numbers below are invented demo data.</p>
+  <div class="cards" tabindex="0">
+    <img loading="lazy" src="assets/card-self.webp" alt="Your coding self card">
+    <img loading="lazy" src="assets/card-moments.webp" alt="Your top moments card">
+    <img loading="lazy" src="assets/card-year.webp" alt="Your year card">
+    <img loading="lazy" src="assets/card-top-tool.webp" alt="Top tool card">
+    <img loading="lazy" src="assets/card-top-folder.webp" alt="Top folder card">
+    <img loading="lazy" src="assets/card-top-word.webp" alt="Word of the year card">
+  </div>
+</section>
+
+<section id="how">
+  <h2 data-i="how_h">How it works</h2>
+  <div class="grid3">
+    <div class="panel"><div class="n">1</div><h3 data-i="s1h">You run one command</h3><p class="dim" data-i="s1p">From a terminal, or by telling Claude Code “make my Claude Wrapped”.</p></div>
+    <div class="panel"><div class="n">2</div><h3 data-i="s2h">It counts locally</h3><p class="dim" data-i="s2p">It reads the transcripts Claude Code already keeps in <code>~/.claude/projects</code> and keeps only counts, dates and single words.</p></div>
+    <div class="panel"><div class="n">3</div><h3 data-i="s3h">You get a video and cards</h3><p class="dim" data-i="s3p">An 11-scene vertical video with its own soundtrack, plus 12 PNG cards. Ready for Reels, TikTok and Shorts.</p></div>
+  </div>
+  <div class="scenes" id="scenes"></div>
+</section>
+
+<section id="install">
+  <h2 data-i="inst_h">Make yours</h2>
+  <p class="dim" data-i="inst_p">You need Node.js 20+. The first render downloads a headless Chrome (about 100 MB); a render takes about two minutes.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="cli" data-i="tab_cli">Command line</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="skill" data-i="tab_skill">Claude Code skill</button>
+  </div>
+  <pre id="p-cli"><button class="copy" data-copy="p-cli">copy</button><span class="c"># 1. get it</span>
+git clone https://github.com/rossmelabasto/ross_claude_wrapped
+cd ross_claude_wrapped
+npm ci --ignore-scripts
+
+<span class="c"># 2. video + share cards, in English (use --lang es for Spanish)</span>
+node bin/cli.mjs --cards</pre>
+  <pre id="p-skill" hidden><button class="copy" data-copy="p-skill">copy</button><span class="c"># after cloning (step 1 of the command line tab)</span>
+mkdir -p ~/.claude/skills
+cp -r skills/claude-wrapped ~/.claude/skills/
+
+<span class="c"># then, inside Claude Code, just say:</span>
+make my Claude Wrapped</pre>
+  <p class="dim" style="margin-top:14px;font-size:14px" id="skillnote" hidden data-i="skillnote">The skill only runs the command for you and is told never to read your transcripts. The counting is done by the program, not by the AI.</p>
+</section>
+
+<section id="privacy">
+  <div class="two">
+    <div>
+      <h2 data-i="pv_h">Your history never leaves your machine</h2>
+      <p class="dim" data-i="pv_p">Your transcripts contain code, paths and client names. That is why there is no upload, no account and no API key.</p>
+      <ul class="check">
+        <li data-i="pv1">The counting code has no network access at all (a test checks it).</li>
+        <li data-i="pv2">Before rendering, it prints exactly what will appear on screen: words, folders, tools, models.</li>
+        <li data-i="pv3"><code>--anon-folders</code> hides project names and <code>--exclude-words a,b</code> hides any word.</li>
+        <li data-i="pv4">Open source (MIT): read every line on GitHub.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3 data-i="chk_h">Check it yourself (Linux)</h3>
+      <p class="dim" style="margin-bottom:14px;font-size:14px" data-i="chk_p">Render inside a space with no network at all:</p>
+      <pre id="p-off" style="font-size:13px"><button class="copy" data-copy="p-off">copy</button>unshare -rn node bin/cli.mjs \
+  --cards-only --browser /usr/bin/chromium</pre>
+      <p class="dim" style="margin-top:14px;font-size:14px" data-i="chk_p2">If it still makes your cards, nothing was sent anywhere.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2 data-i="faq_h">Questions</h2>
+  <details><summary data-i="q1">Does it cost anything?</summary><p data-i="a1">No. It is free and open source (MIT). It uses no API and no credits.</p></details>
+  <details><summary data-i="q2">Is it accurate?</summary><p data-i="a2">Messages, sessions, days, tools and tokens are counted from your transcripts, each entry once. “Active hours” ignores pauses over 30 minutes. “Novels” is a joke formula. The README explains every number.</p></details>
+  <details><summary data-i="q3">Does it work on Mac or Windows?</summary><p data-i="a3">It is plain Node.js and Chrome, so it should. It was built and tested on Linux; reports are welcome on GitHub.</p></details>
+  <details><summary data-i="q4">Can I use my own music?</summary><p data-i="a4">Yes: <code>--music file.mp3</code> (57.5 s) or <code>--no-music</code>. The bundled soundtrack was composed for this project as code.</p></details>
+  <details><summary data-i="q5">Is this from Anthropic or Spotify?</summary><p data-i="a5">No. It is an independent project, inspired by the yearly recap format. Remotion renders the video and is free for individuals and small teams.</p></details>
+</section>
+
+<footer>
+  <span>made by <a href="https://rossmel.com" rel="noopener">rossmel.com</a></span>
+  <span><a href="https://github.com/rossmelabasto/ross_claude_wrapped/releases/latest" rel="noopener">releases</a> · MIT · <span data-i="notaff">not affiliated with Anthropic or Spotify</span></span>
+</footer>
+</div>
+
+<script>
+const T={
+en:{nav_how:"How it works",nav_privacy:"Privacy",h1a:"Your year with",h1b:"Claude Code",h1c:"wrapped.",lead:"A video and share cards of how you really worked: messages, night hours, streaks, your favourite tools. It runs on your computer, reads nothing but your own history, and uploads nothing.",cta_get:"Make yours",cta_cards:"See the cards",tag1:"free & open source",tag2:"100% local",tag3:"EN / ES",tag4:"own music",sound:"▶ sound on",
+cards_h:"Cards made to be shared",cards_p:"Six cards in story (9:16) and post (4:5) sizes. They are generated by the same command as the video. Numbers shown are invented demo data.",
+how_h:"How it works",s1h:"You run one command",s1p:"From a terminal, or by telling Claude Code “make my Claude Wrapped”.",s2h:"It counts locally",s2p:"It reads the transcripts Claude Code already keeps in <code>~/.claude/projects</code> and keeps only counts, dates and single words.",s3h:"You get a video and cards",s3p:"An 11-scene vertical video with its own soundtrack, plus 12 PNG cards. Ready for Reels, TikTok and Shorts.",
+inst_h:"Make yours",inst_p:"You need Node.js 20+. The first render downloads a headless Chrome (about 100 MB); a render takes about two minutes.",tab_cli:"Command line",tab_skill:"Claude Code skill",skillnote:"The skill only runs the command for you and is told never to read your transcripts. The counting is done by the program, not by the AI.",
+pv_h:"Your history never leaves your machine",pv_p:"Your transcripts contain code, paths and client names. That is why there is no upload, no account and no API key.",pv1:"The counting code has no network access at all (a test checks it).",pv2:"Before rendering, it prints exactly what will appear on screen: words, folders, tools, models.",pv3:"<code>--anon-folders</code> hides project names and <code>--exclude-words a,b</code> hides any word.",pv4:"Open source (MIT): read every line on GitHub.",chk_h:"Check it yourself (Linux)",chk_p:"Render inside a space with no network at all:",chk_p2:"If it still makes your cards, nothing was sent anywhere.",
+faq_h:"Questions",q1:"Does it cost anything?",a1:"No. It is free and open source (MIT). It uses no API and no credits.",q2:"Is it accurate?",a2:"Messages, sessions, days, tools and tokens are counted from your transcripts, each entry once. “Active hours” ignores pauses over 30 minutes. “Novels” is a joke formula. The README explains every number.",q3:"Does it work on Mac or Windows?",a3:"It is plain Node.js and Chrome, so it should. It was built and tested on Linux; reports are welcome on GitHub.",q4:"Can I use my own music?",a4:"Yes: <code>--music file.mp3</code> (57.5 s) or <code>--no-music</code>. The bundled soundtrack was composed for this project as code.",q5:"Is this from Anthropic or Spotify?",a5:"No. It is an independent project, inspired by the yearly recap format. Remotion renders the video and is free for individuals and small teams.",notaff:"not affiliated with Anthropic or Spotify",
+scenes:["Intro","Messages","Active hours","Word of the year","Favourite hour","Streak","Actions","Models","Tokens","Top folders","Your coding self"]},
+es:{nav_how:"Cómo funciona",nav_privacy:"Privacidad",h1a:"Tu año con",h1b:"Claude Code",h1c:"en resumen.",lead:"Un video y tarjetas de cómo trabajaste de verdad: mensajes, horas de noche, rachas, tus herramientas favoritas. Corre en tu computadora, lee solo tu propio historial y no sube nada.",cta_get:"Haz el tuyo",cta_cards:"Ver las tarjetas",tag1:"gratis y open source",tag2:"100% local",tag3:"EN / ES",tag4:"música propia",sound:"▶ con sonido",
+cards_h:"Tarjetas para compartir",cards_p:"Seis tarjetas en formato historia (9:16) y post (4:5). Las genera el mismo comando que el video. Los números son datos de demostración inventados.",
+how_h:"Cómo funciona",s1h:"Corres un comando",s1p:"Desde una terminal, o diciéndole a Claude Code «hazme mi Claude Wrapped».",s2h:"Cuenta en local",s2p:"Lee las transcripciones que Claude Code ya guarda en <code>~/.claude/projects</code> y se queda solo con conteos, fechas y palabras sueltas.",s3h:"Recibes video y tarjetas",s3p:"Un video vertical de 11 escenas con su propia música, más 12 tarjetas PNG. Listo para Reels, TikTok y Shorts.",
+inst_h:"Haz el tuyo",inst_p:"Necesitas Node.js 20+. El primer render descarga un Chrome sin interfaz (unos 100 MB); renderizar toma unos dos minutos.",tab_cli:"Línea de comandos",tab_skill:"Skill de Claude Code",skillnote:"La skill solo ejecuta el comando por ti y tiene prohibido leer tus transcripciones. Quien cuenta es el programa, no la IA.",
+pv_h:"Tu historial nunca sale de tu máquina",pv_p:"Tus transcripciones tienen código, rutas y nombres de clientes. Por eso no hay subida, ni cuenta, ni API key.",pv1:"El código que cuenta no tiene acceso a red (una prueba lo verifica).",pv2:"Antes de renderizar imprime exactamente qué saldrá en pantalla: palabras, carpetas, herramientas, modelos.",pv3:"<code>--anon-folders</code> oculta nombres de proyectos y <code>--exclude-words a,b</code> oculta cualquier palabra.",pv4:"Open source (MIT): lee cada línea en GitHub.",chk_h:"Compruébalo tú (Linux)",chk_p:"Renderiza en un espacio sin ninguna red:",chk_p2:"Si igual crea tus tarjetas, nada se envió a ningún lado.",
+faq_h:"Preguntas",q1:"¿Cuesta algo?",a1:"No. Es gratis y open source (MIT). No usa API ni créditos.",q2:"¿Es exacto?",a2:"Mensajes, sesiones, días, herramientas y tokens se cuentan de tus transcripciones, cada entrada una sola vez. Las «horas activas» ignoran pausas de más de 30 minutos. Las «novelas» son una fórmula de broma. El README explica cada número.",q3:"¿Funciona en Mac o Windows?",a3:"Es Node.js y Chrome normales, así que debería. Se hizo y probó en Linux; los reportes son bienvenidos en GitHub.",q4:"¿Puedo usar mi música?",a4:"Sí: <code>--music archivo.mp3</code> (57,5 s) o <code>--no-music</code>. La música incluida se compuso para este proyecto, como código.",q5:"¿Es de Anthropic o de Spotify?",a5:"No. Es un proyecto independiente, inspirado en el formato de resumen anual. Remotion renderiza el video y es gratis para personas y equipos pequeños.",notaff:"sin afiliación con Anthropic ni Spotify",
+scenes:["Intro","Mensajes","Horas activas","Palabra del año","Hora favorita","Racha","Acciones","Modelos","Tokens","Carpetas top","Tu yo programador"]}};
+let lang=(navigator.language||"en").toLowerCase().startsWith("es")?"es":"en";
+const $=(s)=>document.querySelector(s);
+function apply(){
+  const d=T[lang];document.documentElement.lang=lang;$("#lang").textContent=lang==="en"?"ES":"EN";
+  document.querySelectorAll("[data-i]").forEach(e=>{const v=d[e.dataset.i];if(v!==undefined)e.innerHTML=v});
+  $("#scenes").innerHTML=d.scenes.map((s,i)=>`<div><b>${String(i+1).padStart(2,"0")}</b>${s}</div>`).join("");
+  const v=$("#demo"),src=`assets/demo-${lang}.mp4`;
+  if(!v.currentSrc.endsWith(src)){const t=v.currentTime;v.src=src;v.load();v.play().catch(()=>{})}
+  $("#sound").textContent=v.muted?d.sound:"■ mute";
+}
+$("#lang").onclick=()=>{lang=lang==="en"?"es":"en";apply()};
+$("#sound").onclick=()=>{const v=$("#demo");v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play()}apply()};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $("#p-cli").hidden=b.dataset.tab!=="cli";$("#p-skill").hidden=b.dataset.tab!=="skill";$("#skillnote").hidden=b.dataset.tab!=="skill"});
+document.querySelectorAll(".copy").forEach(b=>b.onclick=async()=>{
+  const pre=document.getElementById(b.dataset.copy).cloneNode(true);pre.querySelector(".copy").remove();
+  const txt=pre.textContent.split("\n").filter(l=>!l.trim().startsWith("#")).join("\n").trim();
+  try{await navigator.clipboard.writeText(txt);b.textContent="✓";setTimeout(()=>b.textContent="copy",1400)}catch{}});
+apply();
+</script>
+</body>
+</html>

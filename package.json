@@ -1,6 +1,6 @@
 {
   "name": "ross-claude-wrapped",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Spotify Wrapped-style year-in-review video of your Claude Code usage, generated locally from ~/.claude",
   "license": "MIT",
   "author": "Rossmel Abasto",

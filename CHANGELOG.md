@@ -2,6 +2,18 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [0.3.0] - 2026-12-03
+
+### Added
+- Website (`site/`, EN/ES, static) at claude-wrapped.rossmel.com: demo video, cards, how it works, install, privacy and FAQ.
+- Claude Code skill (`skills/claude-wrapped`) that runs the CLI and never reads your transcripts.
+- `--exclude-words a,b` and a printed summary of what will appear on screen before rendering.
+- "made by rossmel.com" on the intro, finale and every card.
+- Test that forbids network code in the analyzer and the CLI; threat model in SECURITY.md; offline check with `unshare -rn`.
+
+### Changed
+- Remotion 4.0.548 and zod 4.6.7 (fixes the zod advisory); CI and docs use `npm ci --ignore-scripts`.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
