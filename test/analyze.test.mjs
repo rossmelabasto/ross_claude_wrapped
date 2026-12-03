@@ -118,9 +118,24 @@ describe("analyze", () => {
     assert.ok(a.folders.every((f) => /^project [A-D]$/.test(f.name)));
   });
 
+  it("never shows excluded words", async () => {
+    const s = await analyze({ projectsDir: dir, year: 2026, excludeWords: ["Parser"] });
+    assert.ok(!s.words.some((w) => w.word === "parser"));
+  });
+
   it("fails clearly when there is nothing to summarise", async () => {
     await assert.rejects(analyze({ projectsDir: dir, year: 1999 }), /No Claude Code prompts found in 1999/);
     await assert.rejects(analyze({ projectsDir: join(dir, "missing"), year: null }), /No Claude Code prompts/);
+  });
+});
+
+describe("privacy", () => {
+  it("the analyzer and the CLI contain no network code (Chrome is fetched by Remotion only if you do not pass --browser)", async () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+    for (const f of ["src/analyze.mjs", "bin/cli.mjs"]) {
+      const code = await readFile(join(root, f), "utf8");
+      assert.ok(!/\bfetch\(|node:https?|node:net|node:dgram|XMLHttpRequest|WebSocket/.test(code), `${f} must not use the network`);
+    }
   });
 });
 

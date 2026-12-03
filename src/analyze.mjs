@@ -83,6 +83,7 @@ async function* transcriptFiles(root) {
  * @param {string} [opts.since]        YYYY-MM-DD, inclusive
  * @param {string} [opts.until]        YYYY-MM-DD, inclusive
  * @param {boolean} [opts.anonFolders] replace folder names with "project A", "project B"...
+ * @param {string[]} [opts.excludeWords] words that must never be shown (client names, anything private)
  */
 export async function analyze(opts = {}) {
   const root = opts.projectsDir ?? join(process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"), "projects");
@@ -104,6 +105,7 @@ export async function analyze(opts = {}) {
   let prompts = 0;
   let polite = 0;
   const home = homedir();
+  const excluded = new Set((opts.excludeWords ?? []).map((w) => w.trim().toLowerCase()).filter(Boolean));
 
   for await (const file of transcriptFiles(root)) {
     const rl = createInterface({ input: createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
@@ -162,7 +164,7 @@ export async function analyze(opts = {}) {
       folders.set(folder, (folders.get(folder) ?? 0) + 1);
       polite += (text.match(POLITE) ?? []).length;
       for (const w of cleanForWords(text).toLowerCase().match(/\p{L}{4,}/gu) ?? []) {
-        if (!STOP.has(w)) words.set(w, (words.get(w) ?? 0) + 1);
+        if (!STOP.has(w) && !excluded.has(w)) words.set(w, (words.get(w) ?? 0) + 1);
       }
     }
   }

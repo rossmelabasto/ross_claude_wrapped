@@ -156,5 +156,10 @@ const Header: React.FC<{ card: CardId; story: boolean }> = ({ card, story }) => 
 
 const Footer: React.FC<{ story: boolean }> = ({ story }) => {
   const { t } = useC();
-  return <div style={{ position: "absolute", bottom: story ? 90 : 56, left: 0, right: 0, textAlign: "center", fontFamily: font, fontWeight: 400, fontSize: 26, color: "rgba(255,255,255,0.65)" }}>{t.cards.makeYours}</div>;
+  return (
+    <div style={{ position: "absolute", bottom: story ? 80 : 44, left: 0, right: 0, textAlign: "center", fontFamily: font, fontSize: 26, color: "rgba(255,255,255,0.65)" }}>
+      <div>{t.cards.makeYours}</div>
+      <div style={{ marginTop: 8, fontWeight: 700, color: "rgba(255,255,255,0.9)" }}>{t.cards.madeBy}</div>
+    </div>
+  );
 };

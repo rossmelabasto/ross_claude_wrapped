@@ -72,11 +72,16 @@ node bin/cli.mjs --cards --lang es       # video + tarjetas, en español
 
 Tarjetas: `self` (tu yo programador, estilo coleccionable), `moments` (tus cinco números), `year` (tu número grande), `top-tool`, `top-folder` y `top-word`. Llevan el mismo texto que el video, así que `--anon-folders` también les aplica.
 
+## Como skill de Claude Code
+
+`skills/claude-wrapped/SKILL.md` deja que Claude Code lo ejecute por ti («hazme mi Claude Wrapped»). La skill solo corre el CLI y tiene prohibido leer tus transcripciones. Copia la carpeta a `~/.claude/skills/claude-wrapped/` para instalarla.
+
 ## Privacidad
 
 - Solo **lee** `~/.claude/projects/**/*.jsonl` y escribe el mp4 donde le digas. No hace llamadas de red, salvo la descarga única de Chrome que hace Remotion.
 - Lo que puede salir en pantalla: conteos, fechas, nombres de modelos y herramientas, **tus palabras más usadas** (palabras sueltas, tomadas de los primeros 700 caracteres de cada prompt, sin bloques de código, URLs ni rutas) y **nombres de carpetas** (solo el último tramo de la ruta).
-- Antes de publicarlo: corre `node bin/cli.mjs --stats-only` para ver exactamente qué se va a mostrar, y usa `--anon-folders` si tus carpetas llevan nombres de clientes.
+- Antes de publicarlo: el CLI imprime **qué va a salir en pantalla** (palabras, carpetas, herramientas, modelos) cada vez. Usa `--anon-folders` para nombres de clientes y `--exclude-words a,b` para palabras que no quieras mostrar; `--stats-only` imprime los números sin renderizar.
+- Compruébalo tú mismo: en Linux, `unshare -rn node bin/cli.mjs --cards-only --browser /usr/bin/chromium` renderiza en un espacio sin red. Instala con `npm ci --ignore-scripts`. Detalles en [SECURITY.md](SECURITY.md).
 
 ## Cómo se cuentan los números
 

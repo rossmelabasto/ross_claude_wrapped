@@ -25,6 +25,7 @@ Usage: claude-wrapped [options]
       --stats-only         print the numbers as JSON and exit (no video)
       --stats <file.json>  render from a stats file instead of reading ~/.claude
       --anon-folders       show "project A, B, C..." instead of your folder names
+      --exclude-words <a,b> never show these words in "word of the year"
       --no-music           render without the soundtrack
       --music <file>       use your own audio file (must be 57.5 s: 1725 frames at 30 fps)
       --cards              also render the share images (PNG, story 9:16 and post 4:5) into <out>-cards/
@@ -50,6 +51,7 @@ try {
       "stats-only": { type: "boolean" },
       stats: { type: "string" },
       "anon-folders": { type: "boolean" },
+      "exclude-words": { type: "string" },
       "no-music": { type: "boolean" },
       cards: { type: "boolean" },
       "cards-only": { type: "boolean" },
@@ -82,13 +84,30 @@ if (args.stats) {
   const year = args.all || args.since || args.until ? null : Number(args.year ?? new Date().getFullYear());
   process.stderr.write(`Reading transcripts${year ? ` from ${year}` : ""}... `);
   try {
-    stats = await analyze({ year, since: args.since, until: args.until, projectsDir: args["projects-dir"], anonFolders: args["anon-folders"] });
+    stats = await analyze({ year, since: args.since, until: args.until, projectsDir: args["projects-dir"], anonFolders: args["anon-folders"], excludeWords: args["exclude-words"]?.split(",") });
   } catch (e) {
     fail(e.message);
   }
   process.stderr.write(`${stats.prompts.toLocaleString("en")} messages, ${stats.sessions} sessions, ${stats.activeHours} active hours.\n`);
 }
 if (args["stats-only"]) (console.log(JSON.stringify(stats, null, 2)), process.exit(0));
+
+// What will be visible on screen: printed every time so nothing is a surprise before you post it.
+{
+  const list = (xs) => xs.join(", ") || "-";
+  process.stderr.write(
+    [
+      "",
+      "Will appear on screen (nothing else from your transcripts is used):",
+      `  words    ${list(stats.words.map((w) => w.word))}`,
+      `  folders  ${list(stats.folders.map((f) => f.name))}`,
+      `  tools    ${list(stats.tools.map((x) => x.name))}`,
+      `  models   ${list(stats.models.map((m) => m.name))}`,
+      "  Hide a word with --exclude-words a,b and folder names with --anon-folders, then render again.",
+      "",
+    ].join("\n"),
+  );
+}
 
 // 2. video
 const out = resolve(args.out ?? `claude-wrapped-${stats.year ?? "all-time"}.mp4`);

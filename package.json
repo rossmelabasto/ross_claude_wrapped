@@ -35,15 +35,15 @@
     "video"
   ],
   "dependencies": {
-    "@remotion/bundler": "4.0.538",
-    "@remotion/cli": "4.0.538",
-    "@remotion/fonts": "4.0.538",
-    "@remotion/media": "4.0.538",
-    "@remotion/renderer": "4.0.538",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/fonts": "4.0.548",
+    "@remotion/media": "4.0.548",
+    "@remotion/renderer": "4.0.548",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "remotion": "4.0.538",
-    "zod": "4.5.4"
+    "remotion": "4.0.548",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.20.7",

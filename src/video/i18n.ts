@@ -29,6 +29,7 @@ export type Text = {
     stats: { messages: string; hours: string; streak: string; actions: string; tokens: string; folders: string };
     wrappedStrip: string;
     makeYours: string;
+    madeBy: string;
   };
   footer: (year: number | null) => string;
   months: Months;
@@ -56,7 +57,7 @@ export const text: Record<Lang, Text> = {
       owlLine: { nightOwl: "NIGHT OWL", earlyBird: "EARLY BIRD", dayShift: "DAY SHIFT", allHours: "ALL-HOURS" },
       styleLine: { orchestrator: "ORCHESTRATOR", puppeteer: "PUPPETEER", shellWizard: "SHELL WIZARD", detective: "DETECTIVE", delegator: "DELEGATOR", builder: "BUILDER" },
       blurb: { nightOwl: "the best ideas show up after dark", earlyBird: "shipping before breakfast", dayShift: "nine to five, with feeling", allHours: "no schedule, no problem" },
-      privacy: "100% local data · made with Remotion",
+      privacy: "100% local data · made by rossmel.com",
     },
     quip: {
       messages: "That is a lot of typing. Technically, that's a habit.",
@@ -77,7 +78,8 @@ export const text: Record<Lang, Text> = {
       topWord: "Your word of the year",
       stats: { messages: "Messages", hours: "Active hours", streak: "Best streak", actions: "Actions", tokens: "Tokens", folders: "Top folder" },
       wrappedStrip: "WRAPPED",
-      makeYours: "Make yours: github.com/rossmelabasto/ross_claude_wrapped",
+      makeYours: "Make yours: claude-wrapped.rossmel.com",
+      madeBy: "made by rossmel.com",
     },
     footer: (y) => (y ? `CLAUDE WRAPPED · ${y}` : "CLAUDE WRAPPED"),
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -100,7 +102,7 @@ export const text: Record<Lang, Text> = {
       owlLine: { nightOwl: "NOCTURNO", earlyBird: "MADRUGADOR", dayShift: "DE OFICINA", allHours: "24/7" },
       styleLine: { orchestrator: "ORQUESTADOR", puppeteer: "TITIRITERO", shellWizard: "MAGO DE LA TERMINAL", detective: "DETECTIVE", delegator: "DELEGADOR", builder: "CONSTRUCTOR" },
       blurb: { nightOwl: "las mejores ideas llegan de noche", earlyBird: "entregando antes del desayuno", dayShift: "de nueve a cinco, con ganas", allHours: "sin horario, sin problema" },
-      privacy: "datos 100 % locales · hecho con Remotion",
+      privacy: "datos 100 % locales · hecho por rossmel.com",
     },
     quip: {
       messages: "Es mucho teclear. Técnicamente, eso es un hábito.",
@@ -121,7 +123,8 @@ export const text: Record<Lang, Text> = {
       topWord: "Tu palabra del año",
       stats: { messages: "Mensajes", hours: "Horas activas", streak: "Mejor racha", actions: "Acciones", tokens: "Tokens", folders: "Carpeta top" },
       wrappedStrip: "WRAPPED",
-      makeYours: "Haz el tuyo: github.com/rossmelabasto/ross_claude_wrapped",
+      makeYours: "Haz el tuyo: claude-wrapped.rossmel.com",
+      madeBy: "hecho por rossmel.com",
     },
     footer: (y) => (y ? `CLAUDE WRAPPED · ${y}` : "CLAUDE WRAPPED"),
     months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],

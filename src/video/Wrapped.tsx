@@ -95,6 +95,7 @@ const Intro: React.FC = () => {
       <Pop d={20}><Display size={fitDisplay(t.intro.line2.length, 190)} color={p.main}>{t.intro.line2}</Display></Pop>
       <Pop d={30}><Display size={fitDisplay(t.intro.line3.length, 130, 860)} color="#fff">{t.intro.line3}</Display></Pop>
       <Sparkle x={930} y={780} size={110} c={p.main} />
+      <Pop d={50} style={{ marginTop: 70 }}><Body size={30} style={{ opacity: 0.7 }}>{t.cards.madeBy}</Body></Pop>
     </Scene>
   );
 };

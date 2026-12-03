@@ -76,7 +76,12 @@ Cards: `self` (your coding self, a collectible card), `moments` (your five numbe
 
 - It only **reads** `~/.claude/projects/**/*.jsonl` and writes the mp4 where you tell it to. No network calls except the one-time Chrome download by Remotion.
 - What can end up on screen: counts, dates, model names, tool names, **your most used words** (single words, taken from the first 700 characters of each prompt, with code blocks, URLs and paths removed) and **folder names** (just the last path segment).
-- Before you post it: run `node bin/cli.mjs --stats-only` to see exactly what will be shown, and use `--anon-folders` if your folder names are client names.
+- Before you post it: the CLI prints **what will appear on screen** (words, folders, tools, models) every time. Use `--anon-folders` for client folder names and `--exclude-words a,b` for words you don't want to show; `--stats-only` prints the numbers without rendering.
+- Check it yourself: on Linux, `unshare -rn node bin/cli.mjs --cards-only --browser /usr/bin/chromium` renders inside a namespace without network. Install with `npm ci --ignore-scripts`. Details in [SECURITY.md](SECURITY.md).
+
+## As a Claude Code skill
+
+`skills/claude-wrapped/SKILL.md` lets Claude Code run this for you ("make my Claude Wrapped"). The skill only runs the CLI and is told never to read your transcripts itself. Copy the folder to `~/.claude/skills/claude-wrapped/` to install it.
 
 ## How the numbers are counted
 
