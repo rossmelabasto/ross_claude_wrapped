@@ -89,7 +89,7 @@ const Body_: React.FC<{ id: CardId; story: boolean; p: Palette }> = ({ id, story
     case "top-tool":
       return <CollectCard p={p} width={w} kicker={t.cards.topTool} big={tool?.name ?? "—"} bigMax={110} sub={`${fmt(tool?.count ?? 0)} ${t.tools.unit} · ${toolShare}%`} rows={stats.tools.slice(1, 4).map((x, k): [string, string] => [`${k + 2}. ${x.name}`, fmt(x.count)])} />;
     case "top-folder":
-      return <CollectCard p={p} width={w} kicker={t.cards.topFolder} big={folder ? (folder.name === "~" ? t.folders.home : folder.name) : "—"} bigMax={110} sub={`${fmt(folder?.count ?? 0)} ${t.folders.footnote} · ${folderShare}%`} rows={stats.folders.slice(1, 4).map((x, k): [string, string] => [`${k + 2}. ${x.name === "~" ? t.folders.home : x.name}`, fmt(x.count)])} />;
+      return <CollectCard p={p} width={w} kicker={t.cards.topFolder} big={folder ? (folder.name === "~" ? t.folders.home : folder.name) : "—"} bigMax={110} sub={`${fmt(folder?.count ?? 0)} ${t.cards.stats.messages.toLowerCase()} · ${folderShare}%`} rows={stats.folders.slice(1, 4).map((x, k): [string, string] => [`${k + 2}. ${x.name === "~" ? t.folders.home : x.name}`, fmt(x.count)])} />;
     case "top-word":
       return <CollectCard p={p} width={w} kicker={t.cards.topWord} big={word?.word ?? "—"} bigMax={120} sub={`×${fmt(word?.count ?? 0)}`} rows={stats.words.slice(1, 4).map((x, k): [string, string] => [`${k + 2}. ${x.word}`, fmt(x.count)])} />;
     case "moments": {

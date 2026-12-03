@@ -2,6 +2,14 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [0.3.1] - 2026-12-03
+
+### Fixed
+- The top-folder card said "messages per folder"; it now reads "534 messages · 35%".
+
+### Added
+- `docs/portfolio-handoff.md`: ready-to-paste portfolio entry.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
