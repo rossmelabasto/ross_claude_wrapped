@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+// claude-wrapped: read ~/.claude, compute your stats locally, render the video with Remotion.
+import { copyFile, cp, mkdtemp, readFile, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { analyze } from "../src/analyze.mjs";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const pkg = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+
+const HELP = `claude-wrapped ${pkg.version}
+Spotify Wrapped-style video of your Claude Code usage. Everything runs on your machine.
+
+Usage: claude-wrapped [options]
+
+  -l, --lang <en|es>       language of the video (default: en)
+  -y, --year <YYYY>        calendar year to summarise (default: the current year)
+      --all                use all your history instead of one year
+      --since <YYYY-MM-DD> start date (inclusive)
+      --until <YYYY-MM-DD> end date (inclusive)
+  -o, --out <file.mp4>     output file (default: ./claude-wrapped-<year>.mp4)
+      --stats-only         print the numbers as JSON and exit (no video)
+      --stats <file.json>  render from a stats file instead of reading ~/.claude
+      --anon-folders       show "project A, B, C..." instead of your folder names
+      --no-music           render without the soundtrack
+      --music <file>       use your own audio file (must be 46 s: 1380 frames at 30 fps)
+      --projects-dir <dir> transcripts folder (default: $CLAUDE_CONFIG_DIR/projects or ~/.claude/projects)
+      --browser <path>     use this Chrome/Chromium instead of downloading one
+      --concurrency <n>    render threads (default: Remotion's choice; lower it on 16 GB machines)
+      --crf <n>            quality, 18 (best) to 30 (smallest). Default 22
+  -h, --help
+  -v, --version
+`;
+
+let args;
+try {
+  args = parseArgs({
+    options: {
+      lang: { type: "string", short: "l", default: "en" },
+      year: { type: "string", short: "y" },
+      all: { type: "boolean" },
+      since: { type: "string" },
+      until: { type: "string" },
+      out: { type: "string", short: "o" },
+      "stats-only": { type: "boolean" },
+      stats: { type: "string" },
+      "anon-folders": { type: "boolean" },
+      "no-music": { type: "boolean" },
+      music: { type: "string" },
+      "projects-dir": { type: "string" },
+      browser: { type: "string" },
+      concurrency: { type: "string" },
+      crf: { type: "string", default: "22" },
+      help: { type: "boolean", short: "h" },
+      version: { type: "boolean", short: "v" },
+    },
+  }).values;
+} catch (e) {
+  console.error(`${e.message}\n\n${HELP}`);
+  process.exit(2);
+}
+if (args.help) (console.log(HELP), process.exit(0));
+if (args.version) (console.log(pkg.version), process.exit(0));
+if (!["en", "es"].includes(args.lang)) (console.error(`--lang must be "en" or "es" (got "${args.lang}")`), process.exit(2));
+if (args.year && args.all) (console.error("--year and --all are mutually exclusive"), process.exit(2));
+if (args.year && !/^\d{4}$/.test(args.year)) (console.error("--year must look like 2026"), process.exit(2));
+
+const fail = (msg) => (console.error(`\nerror: ${msg}`), process.exit(1));
+
+// 1. numbers
+let stats;
+if (args.stats) {
+  stats = JSON.parse(await readFile(resolve(args.stats), "utf8"));
+} else {
+  const year = args.all || args.since || args.until ? null : Number(args.year ?? new Date().getFullYear());
+  process.stderr.write(`Reading transcripts${year ? ` from ${year}` : ""}... `);
+  try {
+    stats = await analyze({ year, since: args.since, until: args.until, projectsDir: args["projects-dir"], anonFolders: args["anon-folders"] });
+  } catch (e) {
+    fail(e.message);
+  }
+  process.stderr.write(`${stats.prompts.toLocaleString("en")} messages, ${stats.sessions} sessions, ${stats.activeHours} active hours.\n`);
+}
+if (args["stats-only"]) (console.log(JSON.stringify(stats, null, 2)), process.exit(0));
+
+// 2. video
+const out = resolve(args.out ?? `claude-wrapped-${stats.year ?? "all-time"}.mp4`);
+const { bundle } = await import("@remotion/bundler");
+const { ensureBrowser, renderMedia, selectComposition } = await import("@remotion/renderer");
+
+// a throwaway public/ so --music can swap the track without touching the repo
+const tmp = await mkdtemp(join(tmpdir(), "claude-wrapped-"));
+const publicDir = join(tmp, "public");
+await cp(join(root, "public"), publicDir, { recursive: true });
+if (args.music) {
+  if (!existsSync(args.music)) fail(`music file not found: ${args.music}`);
+  await copyFile(resolve(args.music), join(publicDir, "music.mp3"));
+}
+
+let serveUrl;
+try {
+  if (!args.browser) {
+    process.stderr.write("Checking Chrome for rendering (downloaded once)...\n");
+    await ensureBrowser();
+  }
+  process.stderr.write("Bundling the video...\n");
+  serveUrl = await bundle({ entryPoint: join(root, "src/video/index.ts"), publicDir });
+  const inputProps = { lang: args.lang, music: !args["no-music"], stats };
+  const browserExecutable = args.browser ?? null;
+  const composition = await selectComposition({ serveUrl, id: "ClaudeWrapped", inputProps, browserExecutable });
+  let last = -1;
+  await renderMedia({
+    composition,
+    serveUrl,
+    codec: "h264",
+    outputLocation: out,
+    inputProps,
+    crf: Number(args.crf),
+    browserExecutable,
+    concurrency: args.concurrency ? Number(args.concurrency) : null,
+    onProgress: ({ progress }) => {
+      const pct = Math.floor(progress * 100);
+      if (pct !== last && pct % 5 === 0) (process.stderr.write(`\rRendering ${pct}%`), (last = pct));
+    },
+  });
+  process.stderr.write(`\nDone: ${out}\n`);
+} catch (e) {
+  fail(e.message ?? String(e));
+} finally {
+  await rm(tmp, { recursive: true, force: true });
+  if (serveUrl) await rm(serveUrl, { recursive: true, force: true }); // the bundle is ~275 MB in the OS temp dir
+}

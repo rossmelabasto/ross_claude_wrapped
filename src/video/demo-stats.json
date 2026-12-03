@@ -1,0 +1,138 @@
+{
+  "year": 2026,
+  "from": "2026-01-08",
+  "to": "2026-12-20",
+  "spanDays": 347,
+  "prompts": 4218,
+  "sessions": 412,
+  "activeDays": 211,
+  "activeHours": 386.4,
+  "longestStreak": 23,
+  "busiestDay": {
+    "date": "2026-11-14",
+    "count": 131
+  },
+  "outputTokens": 38400000,
+  "cacheReadTokens": 12600000000,
+  "toolCalls": 41200,
+  "tools": [
+    {
+      "name": "Bash",
+      "count": 17300
+    },
+    {
+      "name": "Read",
+      "count": 9100
+    },
+    {
+      "name": "Edit",
+      "count": 6400
+    },
+    {
+      "name": "Grep",
+      "count": 3900
+    },
+    {
+      "name": "Write",
+      "count": 2100
+    }
+  ],
+  "models": [
+    {
+      "name": "Opus 5.5",
+      "count": 18200
+    },
+    {
+      "name": "Sonnet 5.5",
+      "count": 11800
+    },
+    {
+      "name": "Sonnet 5",
+      "count": 4300
+    },
+    {
+      "name": "Haiku 5.5",
+      "count": 900
+    }
+  ],
+  "hours": [
+    147,
+    100,
+    63,
+    31,
+    10,
+    7,
+    13,
+    42,
+    105,
+    157,
+    210,
+    220,
+    178,
+    199,
+    226,
+    241,
+    215,
+    194,
+    199,
+    273,
+    357,
+    412,
+    346,
+    273
+  ],
+  "weekdays": [
+    690,
+    702,
+    744,
+    701,
+    612,
+    440,
+    329
+  ],
+  "words": [
+    {
+      "word": "implement",
+      "count": 612
+    },
+    {
+      "word": "tests",
+      "count": 540
+    },
+    {
+      "word": "refactor",
+      "count": 418
+    },
+    {
+      "word": "again",
+      "count": 301
+    },
+    {
+      "word": "deploy",
+      "count": 276
+    }
+  ],
+  "polite": 744,
+  "folders": [
+    {
+      "name": "web-app",
+      "count": 1310
+    },
+    {
+      "name": "api-server",
+      "count": 902
+    },
+    {
+      "name": "~",
+      "count": 640
+    },
+    {
+      "name": "dotfiles",
+      "count": 188
+    }
+  ],
+  "persona": {
+    "time": "nightOwl",
+    "style": "shellWizard"
+  }
+}

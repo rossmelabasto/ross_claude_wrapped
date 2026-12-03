@@ -1,0 +1,53 @@
+{
+  "name": "ross-claude-wrapped",
+  "version": "0.1.0",
+  "description": "Spotify Wrapped-style year-in-review video of your Claude Code usage, generated locally from ~/.claude",
+  "license": "MIT",
+  "author": "Rossmel Abasto",
+  "type": "module",
+  "bin": {
+    "claude-wrapped": "bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "public",
+    "music",
+    "README.md",
+    "README.es.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "stats": "node bin/cli.mjs --stats-only",
+    "studio": "remotion studio src/video/index.ts",
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "wrapped",
+    "remotion",
+    "year-in-review",
+    "video"
+  ],
+  "dependencies": {
+    "@remotion/bundler": "4.0.538",
+    "@remotion/cli": "4.0.538",
+    "@remotion/fonts": "4.0.538",
+    "@remotion/media": "4.0.538",
+    "@remotion/renderer": "4.0.538",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.538",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}
