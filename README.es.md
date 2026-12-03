@@ -1,12 +1,12 @@
 # ross_claude_wrapped
 
-Un **video estilo Spotify Wrapped de tu año con Claude Code**. Lee las transcripciones que Claude Code ya guarda en tu máquina (`~/.claude/projects`), cuenta cosas y renderiza un video vertical de 46 segundos (1080×1920, listo para Reels / TikTok / Shorts) con una banda sonora que cambia de ritmo en cada escena.
+Un **video estilo Spotify Wrapped de tu año con Claude Code**. Lee las transcripciones que Claude Code ya guarda en tu máquina (`~/.claude/projects`), cuenta cosas y renderiza un video vertical de 58 segundos (1080×1920, listo para Reels / TikTok / Shorts) con una banda sonora que cambia de ritmo en cada escena. También genera **tarjetas para compartir** (PNG, historia 9:16 y post 4:5) como «Tu yo programador», «Tus mejores momentos» y tarjetas coleccionables de herramienta y carpeta top.
 
 Todo corre en local. No se sube nada, y no hace falta API key ni cuenta.
 
 [English](README.md)
 
-![Vista previa de las once escenas](docs/preview.png)
+![Vista previa de las once escenas](docs/preview.jpg)
 
 *Vista previa con números inventados (en inglés). El video demo completo, en inglés y español, está en el [último release](https://github.com/rossmelabasto/ross_claude_wrapped/releases/latest).*
 
@@ -52,12 +52,25 @@ Un render tarda unos dos minutos. Si prefieres no descargar Chrome, usa el que y
     --stats <archivo>    renderiza desde un archivo de números en vez de leer ~/.claude
     --anon-folders       muestra "project A, B, C..." en vez de los nombres de tus carpetas
     --no-music           renderiza sin la banda sonora
-    --music <archivo>    usa tu propio audio (46 s)
+    --music <archivo>    usa tu propio audio (57,5 s)
+    --cards              genera también las imágenes para compartir en <salida>-cards/
+    --cards-only         genera solo las imágenes (rápido, sin video)
     --projects-dir <dir> carpeta de transcripciones (por defecto: $CLAUDE_CONFIG_DIR/projects o ~/.claude/projects)
     --browser <ruta>     usa este Chrome/Chromium
     --concurrency <n>    hilos de render
     --crf <n>            calidad, 18 (mejor) a 30 (más liviano). Por defecto 22
 ```
+
+## Tarjetas para compartir
+
+![Tarjetas para compartir](docs/cards.jpg)
+
+```bash
+node bin/cli.mjs --cards-only            # 12 PNG: 6 tarjetas x (historia 1080x1920, post 1080x1350)
+node bin/cli.mjs --cards --lang es       # video + tarjetas, en español
+```
+
+Tarjetas: `self` (tu yo programador, estilo coleccionable), `moments` (tus cinco números), `year` (tu número grande), `top-tool`, `top-folder` y `top-word`. Llevan el mismo texto que el video, así que `--anon-folders` también les aplica.
 
 ## Privacidad
 
@@ -87,7 +100,7 @@ npm run studio     # vista previa en vivo en Remotion Studio, con números de de
 
 ## La música
 
-La banda sonora de `public/music.mp3` se compuso para este proyecto como código: `music/compose.py` escribe un archivo MIDI y lo renderiza con [FluidSynth](https://www.fluidsynth.org/) y el SoundFont gratuito [GeneralUser GS](https://schristiancollins.com/generaluser.php). Va a 120 bpm, así que una escena son exactamente dos compases (4 s) y cada corte del video cae en un tiempo fuerte. Cada escena tiene su propio ritmo (drop EDM, trap, funk, pulso nocturno, rock, techno, piano, segundo drop, medio tiempo orquestal y final).
+La banda sonora de `public/music.mp3` se compuso para este proyecto como código: `music/compose.py` escribe un archivo MIDI y lo renderiza con [FluidSynth](https://www.fluidsynth.org/) y el SoundFont gratuito [GeneralUser GS](https://schristiancollins.com/generaluser.php). Va a 96 bpm, así que una escena son exactamente dos compases (5 s) y cada corte del video cae en un tiempo fuerte. Cada escena tiene su propio ritmo (drop EDM, trap, funk, pulso nocturno, rock, techno, piano, segundo drop, medio tiempo orquestal y final).
 
 Para cambiarla, edita la canción y renderiza de nuevo (necesita `pip install mido`, `fluidsynth`, `ffmpeg` y el SoundFont):
 
@@ -110,4 +123,4 @@ Otras personas hicieron resúmenes tipo Wrapped para Claude Code, casi todos com
 
 ## Licencia
 
-MIT para el código y la música. La fuente incluida, JetBrains Mono, está bajo la SIL Open Font License 1.1 (`public/fonts/OFL.txt`). Sin afiliación con Anthropic ni Spotify.
+MIT para el código y la música. Las fuentes incluidas, JetBrains Mono y Unbounded, están bajo la SIL Open Font License 1.1 (`public/fonts/OFL.txt`). Sin afiliación con Anthropic ni Spotify.

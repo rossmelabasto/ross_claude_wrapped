@@ -7,7 +7,7 @@ Needs: python3, `pip install mido`, fluidsynth, ffmpeg, and a General MIDI Sound
 (GeneralUser GS, https://schristiancollins.com/generaluser.php, free for any use).
 
 The video is built on a fixed grid so the music can be pre-rendered and shipped with the repo:
-120 bpm -> 1 bar = 2 s = 60 frames @ 30 fps, and every scene lasts exactly 2 bars (4 s), so every
+96 bpm -> 1 bar = 2.5 s = 75 frames @ 30 fps, and every scene lasts exactly 2 bars (5 s), so every
 scene cut lands on a downbeat. Each scene gets its own groove, so the track changes rhythm with the video:
 
  bars  scene            groove
@@ -34,7 +34,7 @@ import mido
 
 TPB = 480
 BEAT, S8, S16, BAR = TPB, TPB // 2, TPB // 4, TPB * 4
-BPM = 120
+BPM = 96
 BARS = 23
 
 CHORDS = [[48, 51, 55], [51, 55, 58], [46, 50, 53], [53, 56, 60]]  # Cm Eb Bb Fm

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // claude-wrapped: read ~/.claude, compute your stats locally, render the video with Remotion.
-import { copyFile, cp, mkdtemp, readFile, rm } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -26,7 +26,9 @@ Usage: claude-wrapped [options]
       --stats <file.json>  render from a stats file instead of reading ~/.claude
       --anon-folders       show "project A, B, C..." instead of your folder names
       --no-music           render without the soundtrack
-      --music <file>       use your own audio file (must be 46 s: 1380 frames at 30 fps)
+      --music <file>       use your own audio file (must be 57.5 s: 1725 frames at 30 fps)
+      --cards              also render the share images (PNG, story 9:16 and post 4:5) into <out>-cards/
+      --cards-only         render only the share images, no video
       --projects-dir <dir> transcripts folder (default: $CLAUDE_CONFIG_DIR/projects or ~/.claude/projects)
       --browser <path>     use this Chrome/Chromium instead of downloading one
       --concurrency <n>    render threads (default: Remotion's choice; lower it on 16 GB machines)
@@ -49,6 +51,8 @@ try {
       stats: { type: "string" },
       "anon-folders": { type: "boolean" },
       "no-music": { type: "boolean" },
+      cards: { type: "boolean" },
+      "cards-only": { type: "boolean" },
       music: { type: "string" },
       "projects-dir": { type: "string" },
       browser: { type: "string" },
@@ -89,7 +93,7 @@ if (args["stats-only"]) (console.log(JSON.stringify(stats, null, 2)), process.ex
 // 2. video
 const out = resolve(args.out ?? `claude-wrapped-${stats.year ?? "all-time"}.mp4`);
 const { bundle } = await import("@remotion/bundler");
-const { ensureBrowser, renderMedia, selectComposition } = await import("@remotion/renderer");
+const { ensureBrowser, renderMedia, renderStill, selectComposition } = await import("@remotion/renderer");
 
 // a throwaway public/ so --music can swap the track without touching the repo
 const tmp = await mkdtemp(join(tmpdir(), "claude-wrapped-"));
@@ -110,9 +114,25 @@ try {
   serveUrl = await bundle({ entryPoint: join(root, "src/video/index.ts"), publicDir });
   const inputProps = { lang: args.lang, music: !args["no-music"], stats };
   const browserExecutable = args.browser ?? null;
-  const composition = await selectComposition({ serveUrl, id: "ClaudeWrapped", inputProps, browserExecutable });
+  const browserOpts = { browserExecutable };
+  if (args.cards || args["cards-only"]) {
+    const dir = out.replace(/\.mp4$/i, "") + "-cards";
+    await mkdir(dir, { recursive: true });
+    const ids = ["self", "moments", "year", "top-tool", "top-folder", "top-word"];
+    for (const format of ["story", "post"]) {
+      for (const card of ids) {
+        const props = { lang: args.lang, card, format, stats };
+        const composition = await selectComposition({ serveUrl, id: "ShareCard", inputProps: props, ...browserOpts });
+        await renderStill({ composition, serveUrl, output: join(dir, `${card}-${format}.png`), inputProps: props, ...browserOpts });
+        process.stderr.write(`\rCards: ${card}-${format}.png      `);
+      }
+    }
+    process.stderr.write(`\nDone: ${dir}/\n`);
+  }
+  // process.exit here would skip the `finally` that deletes the ~275 MB bundle, so the video step is just skipped
+  const composition = args["cards-only"] ? null : await selectComposition({ serveUrl, id: "ClaudeWrapped", inputProps, browserExecutable });
   let last = -1;
-  await renderMedia({
+  if (composition) await renderMedia({
     composition,
     serveUrl,
     codec: "h264",
@@ -126,7 +146,7 @@ try {
       if (pct !== last && pct % 5 === 0) (process.stderr.write(`\rRendering ${pct}%`), (last = pct));
     },
   });
-  process.stderr.write(`\nDone: ${out}\n`);
+  if (composition) process.stderr.write(`\nDone: ${out}\n`);
 } catch (e) {
   fail(e.message ?? String(e));
 } finally {

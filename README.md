@@ -1,14 +1,14 @@
 # ross_claude_wrapped
 
-A **Spotify Wrapped-style video of your Claude Code year**. It reads the transcripts Claude Code already keeps on your machine (`~/.claude/projects`), counts things, and renders a 46-second vertical video (1080×1920, ready for Reels / TikTok / Shorts) with a soundtrack that changes groove on every scene.
+A **Spotify Wrapped-style video of your Claude Code year**. It reads the transcripts Claude Code already keeps on your machine (`~/.claude/projects`), counts things, and renders a 58-second vertical video (1080×1920, ready for Reels / TikTok / Shorts) with a soundtrack that changes groove on every scene. It can also render **share cards** (PNG, story 9:16 and post 4:5) like "Your coding self", "Your top moments" and collectible top-tool / top-folder cards.
 
 Everything runs locally. Nothing is uploaded, and there is no API key and no account.
 
 [Español](README.es.md)
 
-![Preview of the eleven scenes](docs/preview.png)
+![Preview of the eleven scenes](docs/preview.jpg)
 
-*Preview rendered with invented demo numbers. The full demo video is in the [latest release](https://github.com/rossmelabasto/ross_claude_wrapped/releases/latest).*
+*Preview rendered with invented demo numbers. Look: dark grainy background, blurred iridescent shapes, wide heavy type, pastel accents. The full demo video is in the [latest release](https://github.com/rossmelabasto/ross_claude_wrapped/releases/latest).*
 
 ## What's in the video
 
@@ -52,12 +52,25 @@ A render takes about two minutes. If you would rather not download Chrome, point
     --stats <file.json>  render from a stats file instead of reading ~/.claude
     --anon-folders       show "project A, B, C..." instead of your folder names
     --no-music           render without the soundtrack
-    --music <file>       use your own audio (46 s)
+    --music <file>       use your own audio (57.5 s)
+    --cards              also render the share images into <out>-cards/
+    --cards-only         render only the share images (fast, no video)
     --projects-dir <dir> transcripts folder (default: $CLAUDE_CONFIG_DIR/projects or ~/.claude/projects)
     --browser <path>     use this Chrome/Chromium
     --concurrency <n>    render threads
     --crf <n>            quality, 18 (best) to 30 (smallest). Default 22
 ```
+
+## Share cards
+
+![Share cards](docs/cards.jpg)
+
+```bash
+node bin/cli.mjs --cards-only            # 12 PNGs: 6 cards x (story 1080x1920, post 1080x1350)
+node bin/cli.mjs --cards --lang es       # video + cards, in Spanish
+```
+
+Cards: `self` (your coding self, a collectible card), `moments` (your five numbers), `year` (your big number), `top-tool`, `top-folder` and `top-word`. They carry the same text as the video, so `--anon-folders` also applies to them.
 
 ## Privacy
 
@@ -82,12 +95,12 @@ npm run studio     # live preview of the video in Remotion Studio, with demo num
 ```
 
 - **Text and languages**: everything visible is in `src/video/i18n.ts`. To add a language, add a key to `text` and a number locale to `locales`, then allow it in `bin/cli.mjs`.
-- **Look**: colours and timing grid in `src/video/theme.ts`, scenes in `src/video/Wrapped.tsx`.
+- **Look**: accents, fonts and timing grid in `src/video/theme.ts`, background and type helpers in `src/video/visual.tsx`, scenes in `src/video/Wrapped.tsx`, share cards in `src/video/cards.tsx`.
 - **Numbers**: `src/analyze.mjs` is a plain async function (`analyze({ year })`) that you can import in your own scripts.
 
 ## The music
 
-The soundtrack in `public/music.mp3` was composed for this project as code: `music/compose.py` writes a MIDI file and renders it with [FluidSynth](https://www.fluidsynth.org/) and the free [GeneralUser GS](https://schristiancollins.com/generaluser.php) SoundFont. It is 120 bpm, so one scene is exactly two bars (4 s) and every cut of the video lands on a downbeat. Each scene has its own groove (EDM drop, trap, funk, night pulse, rock, techno, piano breakdown, second drop, orchestral half-time, finale).
+The soundtrack in `public/music.mp3` was composed for this project as code: `music/compose.py` writes a MIDI file and renders it with [FluidSynth](https://www.fluidsynth.org/) and the free [GeneralUser GS](https://schristiancollins.com/generaluser.php) SoundFont. It is 96 bpm, so one scene is exactly two bars (5 s) and every cut of the video lands on a downbeat. Each scene has its own groove (EDM drop, trap, funk, night pulse, rock, techno, piano breakdown, second drop, orchestral half-time, finale).
 
 To change it, edit the song and render again (needs `pip install mido`, `fluidsynth`, `ffmpeg` and the SoundFont):
 
@@ -110,4 +123,4 @@ Other people have built Wrapped-style summaries for Claude Code, mostly as termi
 
 ## License
 
-MIT for the code and the music. The bundled font, JetBrains Mono, is under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`). Not affiliated with Anthropic or Spotify.
+MIT for the code and the music. The bundled fonts, JetBrains Mono and Unbounded, are under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`, `public/fonts/OFL-Unbounded.txt`). Not affiliated with Anthropic or Spotify.
