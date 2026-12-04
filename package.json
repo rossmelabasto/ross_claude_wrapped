@@ -1,6 +1,6 @@
 {
   "name": "ross-claude-wrapped",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Spotify Wrapped-style year-in-review video of your Claude Code usage, generated locally from ~/.claude",
   "license": "MIT",
   "author": "Rossmel Abasto",
@@ -13,8 +13,11 @@
     "src",
     "public",
     "music",
+    "skills",
     "README.md",
     "README.es.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
     "LICENSE"
   ],
   "engines": {
@@ -24,15 +27,21 @@
     "stats": "node bin/cli.mjs --stats-only",
     "studio": "remotion studio src/video/index.ts",
     "test": "node --test test/*.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "test:render": "node --test --test-timeout=900000 test/render/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm test && npm run typecheck"
   },
   "keywords": [
     "claude",
     "claude-code",
-    "wrapped",
+    "claude-code-skill",
+    "local-first",
     "remotion",
-    "year-in-review",
-    "video"
+    "share-cards",
+    "spotify-wrapped",
+    "video",
+    "wrapped",
+    "year-in-review"
   ],
   "dependencies": {
     "@remotion/bundler": "4.0.548",
@@ -49,5 +58,13 @@
     "@types/node": "22.20.7",
     "@types/react": "19.2.7",
     "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rossmelabasto/ross_claude_wrapped.git"
+  },
+  "homepage": "https://claude-wrapped.rossmel.com",
+  "bugs": {
+    "url": "https://github.com/rossmelabasto/ross_claude_wrapped/issues"
   }
 }

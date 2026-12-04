@@ -43,7 +43,8 @@ A render takes about two minutes. If you would rather not download Chrome, point
 ### Options
 
 ```
--l, --lang <en|es>       language of the video (default: en)
+-l, --lang <en|es|pt|fr> language of the video (default: en)
+    --prices <i,o,cr,cw>  USD per million tokens (input, output, cache read, cache write): adds an estimated-cost line. You supply the prices; nothing is looked up
 -y, --year <YYYY>        calendar year to summarise (default: the current year)
     --all                use all your history instead of one year
     --since / --until    custom date range, YYYY-MM-DD
@@ -60,6 +61,12 @@ A render takes about two minutes. If you would rather not download Chrome, point
     --concurrency <n>    render threads
     --crf <n>            quality, 18 (best) to 30 (smallest). Default 22
 ```
+
+## Honest numbers
+- **Period.** Claude Code deletes old transcripts after a while (`cleanupPeriodDays` in `~/.claude/settings.json`). If your history does not reach 1 January, the intro says "SINCE 17 SEP" instead of "YOUR 2026", and the CLI warns you. Raise that setting to keep more for next time.
+- **Only what you typed.** Entries marked by Claude Code as not human (`origin.kind`) or sent through the SDK (`promptSource: sdk`, e.g. `claude -p`) are excluded; older transcripts fall back to a heuristic.
+- **Format changes.** If Claude Code changes its transcript format, the CLI warns when it recognises nothing or cannot parse many lines, instead of printing a plausible-looking wrong video.
+- **Little data.** With very short histories, empty scenes are replaced (busiest weekday, longest session) rather than shown blank.
 
 ## Share cards
 
@@ -125,6 +132,9 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and 
 ## Similar projects
 
 Other people have built Wrapped-style summaries for Claude Code, mostly as terminal reports or share cards: [cc-wrapped](https://github.com/levifig/cc-wrapped), [claude-wrapped](https://pypi.org/project/claude-wrapped/), [claude-code-wrapped](https://pypi.org/project/claude-code-wrapped/). This one focuses on a ready-to-post video with music, in English and Spanish.
+
+## Trademarks
+"Claude" and "Claude Code" belong to Anthropic and "Wrapped" to Spotify. This is an independent, unofficial project inspired by the yearly recap format; it copies no Spotify assets.
 
 ## License
 

@@ -35,6 +35,10 @@ before(async () => {
       assistant("m2", "2026-03-03T10:01:00Z", "claude-sonnet-5-5", [{ type: "text", text: "ok" }]),
       assistant("m3", "2026-03-03T10:02:00Z", "<synthetic>", [{ type: "text", text: "x" }]),
       user("old", "2025-12-31T23:59:00Z", "last year's message"),
+      // newer Claude Code versions say who wrote an entry: only a human at the keyboard counts
+      user("h1", "2026-03-05T12:00:00Z", "typed by a person", { origin: { kind: "human" }, promptSource: "typed" }),
+      user("a1", "2026-03-05T12:01:00Z", "sent through the sdk", { origin: { kind: "human" }, promptSource: "sdk" }),
+      user("a2", "2026-03-05T12:02:00Z", "task finished", { origin: { kind: "task-notification" }, promptSource: "system" }),
     ]),
   );
   // a resumed session copies the history of a.jsonl into a new file: u1 and u2 must not count twice
@@ -48,16 +52,16 @@ after(() => rm(dir, { recursive: true, force: true }));
 describe("analyze", () => {
   it("counts only what a person typed, once, within the year", async () => {
     const s = await analyze({ projectsDir: dir, year: 2026 });
-    assert.equal(s.prompts, 4); // u1, u2, u8, u9
+    assert.equal(s.prompts, 5); // u1, u2, u8, u9, h1 (the sdk and task-notification entries do not count)
     assert.equal(s.sessions, 2);
-    assert.equal(s.activeDays, 4);
+    assert.equal(s.activeDays, 5);
     assert.equal(s.from, "2026-03-01");
-    assert.equal(s.to, "2026-03-04");
+    assert.equal(s.to, "2026-03-05");
   });
 
   it("keeps all history with year = null", async () => {
     const s = await analyze({ projectsDir: dir, year: null });
-    assert.equal(s.prompts, 5);
+    assert.equal(s.prompts, 6);
     assert.equal(s.from, "2025-12-31");
   });
 
@@ -89,7 +93,7 @@ describe("analyze", () => {
 
   it("finds the longest streak and the busiest day", async () => {
     const s = await analyze({ projectsDir: dir, year: 2026 });
-    assert.equal(s.longestStreak, 4);
+    assert.equal(s.longestStreak, 5);
     assert.equal(s.busiestDay.count, 1);
   });
 
@@ -121,6 +125,22 @@ describe("analyze", () => {
   it("never shows excluded words", async () => {
     const s = await analyze({ projectsDir: dir, year: 2026, excludeWords: ["Parser"] });
     assert.ok(!s.words.some((w) => w.word === "parser"));
+  });
+
+  it("flags a partial period and little data, and counts days, tokens and the longest session", async () => {
+    const s = await analyze({ projectsDir: dir, year: 2026 });
+    assert.equal(s.partial, true); // history starts in March, not January
+    assert.equal(s.lowData, true);
+    assert.equal(s.days["2026-03-01"], 1);
+    assert.equal(Object.values(s.days).reduce((a, b) => a + b, 0), s.prompts);
+    assert.equal(typeof s.inputTokens, "number");
+    assert.equal(s.longestSession.minutes, 3); // session s1: 1 min on 03-01 + 2 min on 03-03; the hours-long gaps do not count
+  });
+
+  it("reports diagnostics outside the stats JSON, so a format change does not go unnoticed", async () => {
+    const s = await analyze({ projectsDir: dir, year: 2026 });
+    assert.ok(s.diagnostics.lines > 0 && s.diagnostics.userEntries > 0 && s.diagnostics.assistantEntries > 0);
+    assert.ok(!("diagnostics" in JSON.parse(JSON.stringify(s))));
   });
 
   it("fails clearly when there is nothing to summarise", async () => {
@@ -163,6 +183,10 @@ describe("helpers", () => {
     assert.equal(persona({ ...base, hours: hours([0, 5, 10, 15, 18]) }).time, "allHours");
     const many = new Map(Array.from({ length: 9 }, (_, i) => [`p${i}`, 6]));
     assert.equal(persona({ ...base, hours: hours([10]) }, many).style, "orchestrator");
+    // the home folder is a catch-all, not a project
+    const home = new Map([["~", 900], ...Array.from({ length: 3 }, (_, i) => [`p${i}`, 6])]);
+    assert.equal(persona({ ...base, hours: hours([10]) }, home).style, "shellWizard");
+    assert.equal(persona({ ...base, hours: hours([0, 5, 10, 15, 18]), weekdays: [1, 1, 1, 1, 1, 6, 6] }).time, "weekendWarrior");
   });
 
   it("the demo stats have exactly the fields the analyzer produces", async () => {

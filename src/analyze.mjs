@@ -14,7 +14,11 @@ export const WORDS_PER_PROMPT_CHARS = 700; // only the start of a prompt is coun
 const STOP = new Set(
   `that this with have from they will would there their what about which when your were been them then than some into only also just like more very much make made does doing done here where while after before other these those over under again because should could might must shall being each every both such same still even well back down upon onto within without
   para pero como esta este esto esos esas estos estas porque cuando donde desde hasta entre sobre tambien también todo todos toda todas otro otra otros otras algo alguien nada mismo misma tiene tienen tengo puedo puedes puede hacer haces hace haz hazlo quiero quieres cada cual cuales quien quienes ahora luego entonces solo sólo bien muy mas más menos sido sera será seria sería esta están estoy estamos eran eres somos pues aunque mientras ademas además antes despues después siempre nunca ahi ahí aqui aquí allí así
-  dale vale ok okay`.split(/\s+/),
+  dale vale ok okay
+  para também mais muito muita pelo pela como isso esse essa esta este aqui então quando onde porque ainda sobre entre depois antes sempre nunca fazer você vocês
+  pour avec dans cette sont nous vous ils elles mais comme plus tout tous toute toutes aussi être avoir fait faire très donc alors encore même sans sous chez leur leurs
+  nicht eine einen einem einer eines aber auch oder wenn dann dass sind wird werden kann können habe haben mein dein sein ihre ihren noch schon sehr nur wie was wer wo
+  anche come che con per una uno gli delle dello della degli sono essere hanno fare molto tutto tutti ancora quando dove perché`.split(/\s+/),
 );
 
 const POLITE = /\b(please|pls|plz|thanks|thank you|thx|ty|porfa|porfis|por favor|gracias|merci|danke|obrigad[oa])\b/giu;
@@ -46,6 +50,9 @@ function humanText(entry) {
   if (Array.isArray(c)) c = c.filter((b) => b?.type === "text").map((b) => b.text).join(" ");
   if (typeof c !== "string") return null;
   const t = c.trim();
+  // newer Claude Code versions say who wrote the entry: only a human at the keyboard counts, not `claude -p` / the SDK
+  const origin = entry.origin?.kind;
+  if ((origin && origin !== "human") || entry.promptSource === "sdk") return null;
   if (!t || t.startsWith("<") || t.startsWith("[Request interrupted") || t.startsWith("This session is being continued") || t.startsWith("Caveat:")) return null;
   return t;
 }
@@ -102,21 +109,31 @@ export async function analyze(opts = {}) {
   const tools = new Map();
   const usage = new Map(); // message id -> max usage seen (a response is written once per content block)
   const toolIds = new Set();
+  const sessionStamps = new Map(); // sessionId -> event times, for the longest session
+  const sessionPrompts = new Map();
+  const dayCounts = new Map();
+  const diag = { files: 0, lines: 0, badJson: 0, userEntries: 0, assistantEntries: 0, otherEntries: 0 };
   let prompts = 0;
   let polite = 0;
   const home = homedir();
   const excluded = new Set((opts.excludeWords ?? []).map((w) => w.trim().toLowerCase()).filter(Boolean));
 
   for await (const file of transcriptFiles(root)) {
+    diag.files++;
     const rl = createInterface({ input: createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
     for await (const line of rl) {
       if (!line || line.charCodeAt(0) !== 123) continue; // not a JSON object
+      diag.lines++;
       let e;
       try {
         e = JSON.parse(line);
       } catch {
+        diag.badJson++;
         continue;
       }
+      if (e.type === "user") diag.userEntries++;
+      else if (e.type === "assistant") diag.assistantEntries++;
+      else diag.otherEntries++;
       if (!e.timestamp || e.isSidechain) continue;
       const when = new Date(e.timestamp);
       if (Number.isNaN(when.getTime())) continue;
@@ -133,8 +150,13 @@ export async function analyze(opts = {}) {
             if (m.model && m.model !== "<synthetic>") models.set(m.model, (models.get(m.model) ?? 0) + 1);
           }
           const u = m.usage ?? {};
-          const prev = usage.get(m.id) ?? { out: 0, cache: 0 };
-          usage.set(m.id, { out: Math.max(prev.out, u.output_tokens ?? 0), cache: Math.max(prev.cache, u.cache_read_input_tokens ?? 0) });
+          const prev = usage.get(m.id) ?? { out: 0, cache: 0, inp: 0, write: 0 };
+          usage.set(m.id, {
+            out: Math.max(prev.out, u.output_tokens ?? 0),
+            cache: Math.max(prev.cache, u.cache_read_input_tokens ?? 0),
+            inp: Math.max(prev.inp, u.input_tokens ?? 0),
+            write: Math.max(prev.write, u.cache_creation_input_tokens ?? 0),
+          });
         }
         for (const b of Array.isArray(m.content) ? m.content : []) {
           if (b?.type === "tool_use" && b.id && !toolIds.has(b.id)) {
@@ -144,6 +166,7 @@ export async function analyze(opts = {}) {
           }
         }
         stamps.push(when.getTime());
+        if (e.sessionId) (sessionStamps.get(e.sessionId) ?? sessionStamps.set(e.sessionId, []).get(e.sessionId)).push(when.getTime());
         continue;
       }
 
@@ -155,8 +178,13 @@ export async function analyze(opts = {}) {
       }
       prompts++;
       stamps.push(when.getTime());
-      if (e.sessionId) sessions.add(e.sessionId);
+      if (e.sessionId) {
+        sessions.add(e.sessionId);
+        (sessionStamps.get(e.sessionId) ?? sessionStamps.set(e.sessionId, []).get(e.sessionId)).push(when.getTime());
+        sessionPrompts.set(e.sessionId, (sessionPrompts.get(e.sessionId) ?? 0) + 1);
+      }
       days.set(key, (days.get(key) ?? 0) + 1);
+      dayCounts.set(key, (dayCounts.get(key) ?? 0) + 1);
       hours[when.getHours()]++;
       weekdays[(when.getDay() + 6) % 7]++;
       const cwd = e.cwd ?? "";
@@ -179,6 +207,15 @@ export async function analyze(opts = {}) {
   for (let i = 1; i < stamps.length; i++) {
     const gap = stamps[i] - stamps[i - 1];
     if (gap < ACTIVE_GAP_MS) activeMs += gap;
+  }
+
+  // the longest session by active time (gaps over 30 min do not count)
+  let longestSession = { minutes: 0, prompts: 0 };
+  for (const [id, ts] of sessionStamps) {
+    ts.sort((a, b) => a - b);
+    let ms = 0;
+    for (let i = 1; i < ts.length; i++) if (ts[i] - ts[i - 1] < ACTIVE_GAP_MS) ms += ts[i] - ts[i - 1];
+    if (ms > longestSession.minutes * 60000) longestSession = { minutes: Math.round(ms / 60000), prompts: sessionPrompts.get(id) ?? 0 };
   }
 
   const dayKeys = [...days.keys()].sort();
@@ -215,6 +252,13 @@ export async function analyze(opts = {}) {
     busiestDay: { date: busiest[0], count: busiest[1] },
     outputTokens: [...usage.values()].reduce((a, u) => a + u.out, 0),
     cacheReadTokens: [...usage.values()].reduce((a, u) => a + u.cache, 0),
+    inputTokens: [...usage.values()].reduce((a, u) => a + u.inp, 0),
+    cacheWriteTokens: [...usage.values()].reduce((a, u) => a + u.write, 0),
+    longestSession,
+    days: Object.fromEntries([...dayCounts.entries()].sort()),
+    // the period is partial when the history does not reach back to the start of the requested year
+    partial: year !== null && dayKeys[0] > `${year}-02-01`,
+    lowData: spanDays < 60 || prompts < 150,
     toolCalls: toolIds.size,
     tools: top(tools, 5).map(([name, count]) => ({ name, count })),
     models: mergedModels,
@@ -225,6 +269,8 @@ export async function analyze(opts = {}) {
     folders: folderList,
   };
   result.persona = persona(result, folders);
+  // not part of the stats JSON (non-enumerable): used by the CLI to warn if the transcript format is not recognised
+  Object.defineProperty(result, "diagnostics", { value: diag, enumerable: false });
   return result;
 }
 
@@ -236,8 +282,12 @@ export function persona(stats, folders = new Map()) {
   if (share([20, 21, 22, 23, 0, 1, 2, 3, 4]) >= 0.4) time = "nightOwl";
   else if (share([5, 6, 7, 8, 9]) >= 0.3) time = "earlyBird";
   else if (share([9, 10, 11, 12, 13, 14, 15, 16, 17]) >= 0.5) time = "dayShift";
+  const wk = stats.weekdays ?? [];
+  const wkTotal = wk.reduce((a, b) => a + b, 0);
+  if (time === "allHours" && wkTotal > 0 && (wk[5] + wk[6]) / wkTotal >= 0.4) time = "weekendWarrior";
 
-  const busyFolders = [...folders.values()].filter((n) => n >= 5).length;
+  // the home folder is a catch-all, not a project: it does not make you an orchestrator
+  const busyFolders = [...folders.entries()].filter(([name, n]) => name !== "~" && n >= 5).length;
   const top = stats.tools[0]?.name ?? "";
   let style = "builder";
   if (busyFolders >= 8) style = "orchestrator";

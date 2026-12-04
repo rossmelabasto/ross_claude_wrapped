@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{meta_desc}}">
+<link rel="canonical" href="{{url}}">
+<link rel="alternate" hreflang="en" href="https://claude-wrapped.rossmel.com/">
+<link rel="alternate" hreflang="es" href="https://claude-wrapped.rossmel.com/es/">
+<link rel="alternate" hreflang="x-default" href="https://claude-wrapped.rossmel.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{og_title}}">
+<meta property="og:description" content="{{meta_desc}}">
+<meta property="og:image" content="https://claude-wrapped.rossmel.com/assets/og.jpg">
+<meta property="og:url" content="{{url}}">
+<meta property="og:locale" content="{{og_locale}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/Unbounded-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Claude Wrapped","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows (Node.js 20+)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/license/mit","url":"https://claude-wrapped.rossmel.com/","codeRepository":"https://github.com/rossmelabasto/ross_claude_wrapped","author":{"@type":"Person","name":"Rossmel Abasto","url":"https://rossmel.com"}}</script>
+<style>
+{{css}}
+</style>
+</head>
+<body>
+<a class="skiplink" href="#install">{{skip}}</a>
+<div class="wrap">
+<nav>
+  <a class="logo" href="#top">claude&nbsp;wrapped</a>
+  <div class="right">
+    <a class="hide" href="#how">{{nav_how}}</a>
+    <a class="hide" href="#privacy">{{nav_privacy}}</a>
+    <a href="https://github.com/rossmelabasto/ross_claude_wrapped" rel="noopener">GitHub</a>
+    <a class="lang" href="{{alt_url}}" hreflang="{{alt_lang}}" lang="{{alt_lang}}">{{alt_label}}</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div>
+    <h1>{{h1a}} <span class="accent">Claude Code</span>, {{h1c}}</h1>
+    <p class="lead">{{lead}}</p>
+    <div class="btns">
+      <a class="btn main" href="#install">{{cta_get}}</a>
+      <a class="btn" href="#cards">{{cta_cards}}</a>
+    </div>
+    <div class="tags"><span>{{tag1}}</span><span>{{tag2}}</span><span>EN · ES · PT · FR</span><span>{{tag4}}</span></div>
+  </div>
+  <div class="phone">
+    <video id="demo" playsinline muted loop autoplay preload="metadata" poster="/assets/poster.jpg" width="540" height="960" aria-label="{{video_label}}"><source src="{{video}}" type="video/mp4"></video>
+    <button class="sound" id="sound" data-on="{{sound_off}}" data-off="{{sound_on}}">{{sound_on}}</button>
+  </div>
+</header>
+
+<section id="cards">
+  <h2>{{cards_h}}</h2>
+  <p class="dim">{{cards_p}}</p>
+  <div class="cards" tabindex="0" role="region" aria-label="{{cards_h}}">
+    <img loading="lazy" width="540" height="675" src="/assets/card-self.webp" alt="{{alt_self}}">
+    <img loading="lazy" width="540" height="675" src="/assets/card-moments.webp" alt="{{alt_moments}}">
+    <img loading="lazy" width="540" height="675" src="/assets/card-year.webp" alt="{{alt_year}}">
+    <img loading="lazy" width="540" height="675" src="/assets/card-top-tool.webp" alt="{{alt_tool}}">
+    <img loading="lazy" width="540" height="675" src="/assets/card-top-folder.webp" alt="{{alt_folder}}">
+    <img loading="lazy" width="540" height="675" src="/assets/card-top-word.webp" alt="{{alt_word}}">
+  </div>
+</section>
+
+<section id="how">
+  <h2>{{how_h}}</h2>
+  <div class="grid3">
+    <div class="panel"><div class="n">1</div><h3>{{s1h}}</h3><p class="dim">{{s1p}}</p></div>
+    <div class="panel"><div class="n">2</div><h3>{{s2h}}</h3><p class="dim">{{s2p}}</p></div>
+    <div class="panel"><div class="n">3</div><h3>{{s3h}}</h3><p class="dim">{{s3p}}</p></div>
+  </div>
+  <div class="scenes">{{scenes}}</div>
+  <h3 style="margin-top:42px">{{term_h}}</h3>
+  <p class="dim">{{term_p}}</p>
+  <div class="terminal"><img loading="lazy" width="1120" height="330" src="/assets/terminal.webp" alt="{{term_alt}}"></div>
+</section>
+
+<section id="install">
+  <h2>{{inst_h}}</h2>
+  <p class="dim">{{inst_p}}</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="npx">npx</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="cli">{{tab_cli}}</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="skill">{{tab_skill}}</button>
+  </div>
+  <pre id="p-npx"><button class="copy" data-copy="p-npx" data-done="✓">{{copy}}</button><span class="c"># {{c_npx}}</span>
+npx -y github:rossmelabasto/ross_claude_wrapped --cards
+
+<span class="c"># {{c_lang}}</span>
+npx -y github:rossmelabasto/ross_claude_wrapped --cards --lang es</pre>
+  <pre id="p-cli" hidden><button class="copy" data-copy="p-cli" data-done="✓">{{copy}}</button><span class="c"># {{c_get}}</span>
+git clone https://github.com/rossmelabasto/ross_claude_wrapped
+cd ross_claude_wrapped
+npm ci --ignore-scripts
+
+<span class="c"># {{c_run}}</span>
+node bin/cli.mjs --cards</pre>
+  <pre id="p-skill" hidden><button class="copy" data-copy="p-skill" data-done="✓">{{copy}}</button><span class="c"># {{c_after}}</span>
+mkdir -p ~/.claude/skills
+cp -r skills/claude-wrapped ~/.claude/skills/
+
+<span class="c"># {{c_say}}</span>
+make my Claude Wrapped</pre>
+  <p class="note" id="skillnote" hidden>{{skillnote}}</p>
+</section>
+
+<section id="privacy">
+  <div class="two">
+    <div>
+      <h2>{{pv_h}}</h2>
+      <p class="dim">{{pv_p}}</p>
+      <ul class="check">
+        <li>{{pv1}}</li>
+        <li>{{pv2}}</li>
+        <li>{{pv3}}</li>
+        <li>{{pv4}}</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>{{chk_h}}</h3>
+      <p class="dim" style="margin-bottom:14px;font-size:14px">{{chk_p}}</p>
+      <pre id="p-off" style="font-size:13px"><button class="copy" data-copy="p-off" data-done="✓">{{copy}}</button>unshare -rn node bin/cli.mjs \
+  --cards-only --browser /usr/bin/chromium</pre>
+      <p class="dim" style="margin-top:14px;font-size:14px">{{chk_p2}}</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>{{faq_h}}</h2>
+  <details><summary>{{q1}}</summary><p>{{a1}}</p></details>
+  <details><summary>{{q2}}</summary><p>{{a2}}</p></details>
+  <details><summary>{{q6}}</summary><p>{{a6}}</p></details>
+  <details><summary>{{q3}}</summary><p>{{a3}}</p></details>
+  <details><summary>{{q7}}</summary><p>{{a7}}</p></details>
+  <details><summary>{{q8}}</summary><p>{{a8}}</p></details>
+  <details><summary>{{q4}}</summary><p>{{a4}}</p></details>
+  <details><summary>{{q5}}</summary><p>{{a5}}</p></details>
+</section>
+
+<footer>
+  <span>made by <a href="https://rossmel.com" rel="noopener">rossmel.com</a></span>
+  <span><a href="https://github.com/rossmelabasto/ross_claude_wrapped/releases/latest" rel="noopener">releases</a> · MIT · {{notaff}}</span>
+</footer>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var v=$("#demo"),b=$("#sound");
+  b.onclick=function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play()}b.textContent=v.muted?b.dataset.off:b.dataset.on};
+  document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===t)});
+    ["npx","cli","skill"].forEach(function(k){$("#p-"+k).hidden=t.dataset.tab!==k});
+    $("#skillnote").hidden=t.dataset.tab!=="skill"}});
+  document.querySelectorAll(".copy").forEach(function(c){c.onclick=function(){
+    var pre=document.getElementById(c.dataset.copy).cloneNode(true);pre.querySelector(".copy").remove();
+    var txt=pre.textContent.split("\n").filter(function(l){return l.trim().charAt(0)!=="#"}).join("\n").trim();
+    var old=c.textContent;
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){c.textContent=c.dataset.done;setTimeout(function(){c.textContent=old},1400)},function(){})}});
+})();
+</script>
+</body>
+</html>

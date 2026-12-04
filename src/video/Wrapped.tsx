@@ -9,11 +9,12 @@ import { z } from "zod";
 import { font, LAST_SCENE, PRE, SCENE, SCENES } from "./theme";
 import { dateLabel, useC, WrappedProvider } from "./ctx";
 import { Backdrop, Body, Display, fitDisplay, palettes, Sparkle, type Palette } from "./visual";
+import { Heatmap } from "./heatmap";
 import { PersonaCard } from "./cards";
 import type { Lang, Stats } from "./types";
 
 export const wrappedSchema = z.object({
-  lang: z.enum(["en", "es"]),
+  lang: z.enum(["en", "es", "pt", "fr"]),
   music: z.boolean(),
   stats: z.any(),
 });
@@ -39,6 +40,9 @@ const Count: React.FC<{ to: number; dec?: number; d?: number; dur?: number }> = 
   const v = interpolate(frame, [d, d + dur], [0, to], { ...clamp, easing: Easing.out(Easing.cubic) });
   return <>{fmt(v, dec)}</>;
 };
+
+/** 412 -> "6h 52m" */
+const duration = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, "0")}m`);
 
 const B: React.FC<{ children: React.ReactNode; c?: string }> = ({ children, c = "#fff" }) => <b style={{ fontWeight: 800, color: c }}>{children}</b>;
 
@@ -91,7 +95,11 @@ const Intro: React.FC = () => {
   return (
     <Scene i={0} p={p} v={0}>
       <Pop><Body size={34} style={{ letterSpacing: 2 }}>{t.intro.top(stats.spanDays, short(stats.from), short(stats.to))}</Body></Pop>
-      <Pop d={10} style={{ marginTop: 40 }}><Display size={150} color="#fff" weight={300}>{t.intro.line1(stats.year)}</Display></Pop>
+      {(() => {
+        // an honest title: when the history does not reach back to the start of the year it says "since"
+        const line1 = stats.partial || stats.year === null ? t.intro.since(short(stats.from)) : t.intro.line1(stats.year);
+        return <Pop d={10} style={{ marginTop: 40 }}><Display size={fitDisplay(line1.length, 150, 900)} color="#fff" weight={300}>{line1}</Display></Pop>;
+      })()}
       <Pop d={20}><Display size={fitDisplay(t.intro.line2.length, 190)} color={p.main}>{t.intro.line2}</Display></Pop>
       <Pop d={30}><Display size={fitDisplay(t.intro.line3.length, 130, 860)} color="#fff">{t.intro.line3}</Display></Pop>
       <Sparkle x={930} y={780} size={110} c={p.main} />
@@ -109,6 +117,7 @@ const Messages: React.FC = () => {
       <Display size={fitDisplay(String(stats.prompts).length + 1, 300)} color={p.main} style={{ marginTop: 20 }}><Count to={stats.prompts} /></Display>
       <Pop d={30}><Display size={110} color="#fff" weight={700}>{t.messages.unit}</Display></Pop>
       <Pop d={50} style={{ marginTop: 50 }}><Body size={42}><B>{stats.sessions}</B> {t.messages.sessions} · <B>{stats.activeDays}</B> {t.messages.activeDays}</Body></Pop>
+      {stats.longestSession.minutes >= 30 && <Pop d={60} style={{ marginTop: 14 }}><Body size={38}>{t.messages.longest(duration(stats.longestSession.minutes))}</Body></Pop>}
       <Pop d={68} style={{ marginTop: 40 }}><Body size={36} style={{ opacity: 0.7 }}>{t.quip.messages}</Body></Pop>
     </Scene>
   );
@@ -125,7 +134,7 @@ const Hours: React.FC = () => {
       <Pop><Body size={46}>{t.hours.kicker}</Body></Pop>
       <Display size={fitDisplay(fmt(stats.activeHours, 1).length, 280)} color={p.main} style={{ marginTop: 20 }}><Count to={stats.activeHours} dec={1} /></Display>
       <Pop d={30}><Display size={fitDisplay(t.hours.unit.length, 100)} color="#fff" weight={700}>{t.hours.unit}</Display></Pop>
-      <Pop d={50} style={{ marginTop: 44 }}><Body size={40}>{t.hours.sleep(fmt(days, 1))}</Body></Pop>
+      {days >= 1 && <Pop d={50} style={{ marginTop: 44 }}><Body size={40}>{t.hours.sleep(fmt(days, 1))}</Body></Pop>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 16, marginTop: 40 }}>
         {Array.from({ length: cells }).map((_, k) => {
           const filled = Math.min(1, Math.max(0, days - k));
@@ -142,10 +151,50 @@ const Hours: React.FC = () => {
   );
 };
 
+/** Fallback content for scenes whose data is empty (a short history): your busiest weekday, as bars. */
+const WeekBody: React.FC<{ p: Palette }> = ({ p }) => {
+  const frame = useCurrentFrame();
+  const { t, stats, fmt } = useC();
+  const wk = stats.weekdays;
+  const max = Math.max(...wk, 1);
+  const best = wk.indexOf(max);
+  return (
+    <>
+      <Pop><Body size={46}>{t.week.kicker}</Body></Pop>
+      <Pop d={8}><Display size={fitDisplay(t.weekdays[best].length, 200, 900)} color={p.main} style={{ marginTop: 20 }}>{t.weekdays[best]}</Display></Pop>
+      <Pop d={22}><Display size={80} color="#fff" weight={300}>{fmt(max)} {t.week.unit}</Display></Pop>
+      <div style={{ display: "flex", alignItems: "flex-end", gap: 14, height: 360, marginTop: 56 }}>
+        {wk.map((v, k) => {
+          const g = interpolate(frame, [30 + k * 4, 60 + k * 4], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+          return (
+            <div key={k} style={{ flex: 1, textAlign: "center" }}>
+              <div style={{ height: Math.max(8, (v / max) * 320 * g), background: k === best ? p.main : "rgba(255,255,255,0.3)", borderRadius: 12 }} />
+              <div style={{ fontFamily: font, fontWeight: 700, fontSize: 26, color: "rgba(255,255,255,0.7)", marginTop: 10 }}>{t.weekdays[k].slice(0, 3)}</div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+};
+
+/** Fallback content: the longest session by active time. */
+const LongestBody: React.FC<{ p: Palette }> = ({ p }) => {
+  const { t, stats, fmt } = useC();
+  return (
+    <>
+      <Pop><Body size={46}>{t.messages.longest("").replace(/[:：]\s*$/, "")}</Body></Pop>
+      <Display size={fitDisplay(duration(stats.longestSession.minutes).length, 250, 900)} color={p.main} style={{ marginTop: 20 }}>{duration(stats.longestSession.minutes)}</Display>
+      <Pop d={30} style={{ marginTop: 20 }}><Body size={40}><B>{fmt(stats.longestSession.prompts)}</B> {t.messages.unit.replace(/\.$/, "")}</Body></Pop>
+    </>
+  );
+};
+
 const Word: React.FC = () => {
   const { t, stats, fmt } = useC();
   const p = palettes.sun;
   const top = stats.words[0] ?? { word: "—", count: 0 };
+  if (stats.words.length === 0) return <Scene i={3} p={p} v={3}><WeekBody p={p} /></Scene>;
   return (
     <Scene i={3} p={p} v={3}>
       <Pop><Body size={46}>{t.word.kicker}</Body></Pop>
@@ -195,29 +244,24 @@ const PeakHour: React.FC = () => {
 };
 
 const Streak: React.FC = () => {
-  const frame = useCurrentFrame();
   const { t, stats, fmt } = useC();
   const p = palettes.lime;
-  const n = Math.min(stats.longestStreak, 40);
-  const box = Math.max(20, Math.min(40, Math.floor(920 / n) - 8));
+  const wk = stats.weekdays;
+  const best = wk.indexOf(Math.max(...wk, 0));
   return (
     <Scene i={5} p={p} v={1}>
       <Pop><Body size={46}>{t.streak.kicker}</Body></Pop>
       <Display size={300} color={p.main} style={{ marginTop: 20 }}><Count to={stats.longestStreak} /></Display>
       <Pop d={30}><Display size={fitDisplay(t.streak.unit.length, 100)} color="#fff" weight={700}>{t.streak.unit}</Display></Pop>
-      <div style={{ display: "flex", gap: 8, marginTop: 50, flexWrap: "wrap" }}>
-        {Array.from({ length: n }).map((_, k) => {
-          const a = interpolate(frame, [40 + k * 2.4, 48 + k * 2.4], [0, 1], clamp);
-          return <div key={k} style={{ width: box, height: box, borderRadius: box / 2, background: p.main, opacity: a * 0.95, transform: `scale(${0.4 + 0.6 * a})` }} />;
-        })}
-      </div>
-      <Pop d={100} style={{ marginTop: 50 }}>
+      <div style={{ marginTop: 44 }}><Heatmap days={stats.days} from={stats.from} to={stats.to} color={p.main} streak={stats.longestStreak} start={40} /></div>
+      <Pop d={100} style={{ marginTop: 44 }}>
         <Panel style={{ alignSelf: "flex-start" }}>
           <Body size={30} style={{ opacity: 0.7 }}>{t.streak.busiest}</Body>
           <Display size={52} color="#fff" weight={700}>{dateLabel(stats.busiestDay.date, t.months)} · {fmt(stats.busiestDay.count)} {t.streak.msgs}</Display>
         </Panel>
       </Pop>
-      <Pop d={118} style={{ marginTop: 28 }}><Body size={34} style={{ opacity: 0.7 }}>{t.quip.streak}</Body></Pop>
+      <Pop d={118} style={{ marginTop: 28 }}><Body size={36}>{t.streak.weekday(t.weekdays[Math.max(best, 0)])}</Body></Pop>
+      <Pop d={132} style={{ marginTop: 14 }}><Body size={32} style={{ opacity: 0.7 }}>{t.quip.streak}</Body></Pop>
     </Scene>
   );
 };
@@ -228,6 +272,7 @@ const Tools: React.FC = () => {
   const p = palettes.lilac;
   const rows = stats.tools.slice(0, 5);
   const max = Math.max(...rows.map((r) => r.count), 1);
+  if (rows.length === 0) return <Scene i={6} p={p} v={2}><LongestBody p={p} /></Scene>;
   return (
     <Scene i={6} p={p} v={2}>
       <Pop><Body size={46}>{t.tools.kicker}</Body></Pop>
@@ -263,6 +308,7 @@ const Models: React.FC = () => {
   const models = stats.models.slice(0, 5);
   const total = models.reduce((a, m) => a + m.count, 0) || 1;
   const cols = [p.main, "#fff", p.a, p.b, p.c];
+  if (models.length === 0) return <Scene i={7} p={p} v={3}><WeekBody p={p} /></Scene>;
   const R = 240;
   const C = 2 * Math.PI * R;
   const grow = interpolate(frame, [20, 80], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
@@ -310,8 +356,9 @@ const Tokens: React.FC = () => {
           <Body size={32} style={{ marginTop: 8, opacity: 0.75 }}>{t.tokens.novelsSub}</Body>
         </Panel>
       </Pop>
-      <Pop d={84} style={{ marginTop: 34 }}><Body size={36}>{t.tokens.cache(fmt(stats.cacheReadTokens / 1e9, 1))}</Body></Pop>
-      <Pop d={104} style={{ marginTop: 20 }}><Body size={32} style={{ opacity: 0.7 }}>{t.quip.tokens}</Body></Pop>
+      {stats.cacheReadTokens > 1e8 && <Pop d={84} style={{ marginTop: 34 }}><Body size={36}>{t.tokens.cache(fmt(stats.cacheReadTokens / 1e9, 1))}</Body></Pop>}
+      {stats.costEstimate !== undefined && <Pop d={96} style={{ marginTop: 20 }}><Body size={36}>{t.tokens.cost(`$${fmt(stats.costEstimate, 0)}`)}</Body></Pop>}
+      <Pop d={110} style={{ marginTop: 20 }}><Body size={32} style={{ opacity: 0.7 }}>{t.quip.tokens}</Body></Pop>
     </Scene>
   );
 };

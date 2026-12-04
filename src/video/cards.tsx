@@ -22,13 +22,13 @@ export const CollectCard: React.FC<{ p: Palette; width: number; kicker: string; 
           <div style={{ transform: "rotate(-90deg)", whiteSpace: "nowrap", fontFamily: display, fontWeight: 800, fontSize: strip * 0.42, letterSpacing: 4, color: p.main }}>{stats.year ?? "ALL"} {t.cards.wrappedStrip}</div>
         </div>
         <div style={{ flex: 1, padding: `${width * 0.07}px ${width * 0.06}px`, display: "flex", flexDirection: "column", color: "#101014", position: "relative" }}>
-          <div style={{ fontFamily: font, fontWeight: 700, fontSize: width * 0.046, letterSpacing: 2, textTransform: "uppercase", opacity: 0.8 }}>{kicker}</div>
+          <div style={{ fontFamily: font, fontWeight: 700, fontSize: width * 0.05, letterSpacing: 2, textTransform: "uppercase", opacity: 0.8 }}>{kicker}</div>
           <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
             <div style={{ fontFamily: display, fontWeight: 800, fontSize: fitDisplay(Math.max(...big.split("\n").map((l) => l.length)), bigMax * (width / 760), width * 0.72), lineHeight: 1.02, letterSpacing: -2, whiteSpace: "pre-line" }}>{big}</div>
-            {sub && <div style={{ fontFamily: font, fontWeight: 400, fontSize: width * 0.05, marginTop: width * 0.03, lineHeight: 1.3 }}>{sub}</div>}
+            {sub && <div style={{ fontFamily: font, fontWeight: 400, fontSize: width * 0.058, marginTop: width * 0.03, lineHeight: 1.3 }}>{sub}</div>}
           </div>
           {rows.map(([a, b]) => (
-            <div key={a} style={{ display: "flex", justifyContent: "space-between", fontFamily: font, fontWeight: 700, fontSize: width * 0.046, padding: `${width * 0.012}px 0`, borderTop: "1px solid rgba(16,16,20,0.25)" }}>
+            <div key={a} style={{ display: "flex", justifyContent: "space-between", gap: 18, whiteSpace: "nowrap", fontFamily: font, fontWeight: 700, fontSize: width * 0.054, padding: `${width * 0.016}px 0`, borderTop: "1px solid rgba(16,16,20,0.25)" }}>
               <span style={{ opacity: 0.75 }}>{a}</span>
               <span>{b}</span>
             </div>
@@ -66,7 +66,7 @@ export const formats = { story: { width: 1080, height: 1920 }, post: { width: 10
 export type Format = keyof typeof formats;
 
 export const cardSchema = z.object({
-  lang: z.enum(["en", "es"]),
+  lang: z.enum(["en", "es", "pt", "fr"]),
   card: z.enum(cardIds),
   format: z.enum(["story", "post"]),
   stats: z.any(),
@@ -157,7 +157,7 @@ const Header: React.FC<{ card: CardId; story: boolean }> = ({ card, story }) => 
 const Footer: React.FC<{ story: boolean }> = ({ story }) => {
   const { t } = useC();
   return (
-    <div style={{ position: "absolute", bottom: story ? 80 : 44, left: 0, right: 0, textAlign: "center", fontFamily: font, fontSize: 26, color: "rgba(255,255,255,0.65)" }}>
+    <div style={{ position: "absolute", bottom: story ? 80 : 44, left: 0, right: 0, textAlign: "center", fontFamily: font, fontSize: 30, color: "rgba(255,255,255,0.7)" }}>
       <div>{t.cards.makeYours}</div>
       <div style={{ marginTop: 8, fontWeight: 700, color: "rgba(255,255,255,0.9)" }}>{t.cards.madeBy}</div>
     </div>

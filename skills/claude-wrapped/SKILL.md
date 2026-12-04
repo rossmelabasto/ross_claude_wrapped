@@ -17,7 +17,7 @@ Runs the local `claude-wrapped` CLI (this repository). It counts the user's Clau
 
 1. Find the project: if `claude-wrapped` is not installed, ask where to put it and run `git clone https://github.com/rossmelabasto/ross_claude_wrapped && cd ross_claude_wrapped && npm ci --ignore-scripts`.
 2. Preview the numbers (no video): `node bin/cli.mjs --stats-only` (add `--year YYYY`, `--all` or `--since/--until` if asked). Show only the on-screen summary, not raw prompts.
-3. Ask: language (`--lang en|es`), music on/off, anonymise folders, words to exclude.
+3. Ask: language (`--lang en|es|pt|fr`), music on/off, anonymise folders, words to exclude.
 4. Render: `node bin/cli.mjs --cards --lang <lang> [--anon-folders] [--exclude-words ...] -o <file>.mp4`. The first run downloads Chrome (~100 MB); with `--browser /path/to/chromium` there is no network at all. Use `--concurrency 3` on 16 GB machines. A render takes about two minutes.
 5. Report where the `.mp4` and the `<name>-cards/` folder are, and that the numbers are counted locally.
 

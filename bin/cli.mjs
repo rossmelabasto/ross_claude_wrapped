@@ -16,7 +16,7 @@ Spotify Wrapped-style video of your Claude Code usage. Everything runs on your m
 
 Usage: claude-wrapped [options]
 
-  -l, --lang <en|es>       language of the video (default: en)
+  -l, --lang <en|es|pt|fr> language of the video (default: en)
   -y, --year <YYYY>        calendar year to summarise (default: the current year)
       --all                use all your history instead of one year
       --since <YYYY-MM-DD> start date (inclusive)
@@ -26,6 +26,8 @@ Usage: claude-wrapped [options]
       --stats <file.json>  render from a stats file instead of reading ~/.claude
       --anon-folders       show "project A, B, C..." instead of your folder names
       --exclude-words <a,b> never show these words in "word of the year"
+      --prices <in,out,cacheRead,cacheWrite>
+                           USD per million tokens: adds an "at API prices that would be about $X" line (an estimate)
       --no-music           render without the soundtrack
       --music <file>       use your own audio file (must be 57.5 s: 1725 frames at 30 fps)
       --cards              also render the share images (PNG, story 9:16 and post 4:5) into <out>-cards/
@@ -52,6 +54,7 @@ try {
       stats: { type: "string" },
       "anon-folders": { type: "boolean" },
       "exclude-words": { type: "string" },
+      prices: { type: "string" },
       "no-music": { type: "boolean" },
       cards: { type: "boolean" },
       "cards-only": { type: "boolean" },
@@ -70,7 +73,9 @@ try {
 }
 if (args.help) (console.log(HELP), process.exit(0));
 if (args.version) (console.log(pkg.version), process.exit(0));
-if (!["en", "es"].includes(args.lang)) (console.error(`--lang must be "en" or "es" (got "${args.lang}")`), process.exit(2));
+if (!["en", "es", "pt", "fr"].includes(args.lang)) (console.error(`--lang must be en, es, pt or fr (got "${args.lang}")`), process.exit(2));
+const prices = args.prices?.split(",").map(Number);
+if (args.prices && (prices.length !== 4 || prices.some((n) => !Number.isFinite(n) || n < 0))) (console.error("--prices needs four non-negative numbers: input,output,cacheRead,cacheWrite (USD per million tokens)"), process.exit(2));
 if (args.year && args.all) (console.error("--year and --all are mutually exclusive"), process.exit(2));
 if (args.year && !/^\d{4}$/.test(args.year)) (console.error("--year must look like 2026"), process.exit(2));
 
@@ -90,6 +95,21 @@ if (args.stats) {
   }
   process.stderr.write(`${stats.prompts.toLocaleString("en")} messages, ${stats.sessions} sessions, ${stats.activeHours} active hours.\n`);
 }
+if (prices) {
+  const [i, o, cr, cw] = prices;
+  stats.costEstimate = Math.round(((stats.inputTokens * i + stats.outputTokens * o + stats.cacheReadTokens * cr + stats.cacheWriteTokens * cw) / 1e6) * 100) / 100;
+}
+
+// Honest warnings: the numbers are only as good as the history Claude Code kept and the format it wrote.
+{
+  const d = stats.diagnostics;
+  const warn = (m) => process.stderr.write(`note: ${m}\n`);
+  if (d && d.lines > 0 && d.userEntries + d.assistantEntries === 0) warn("no user or assistant entries were recognised: Claude Code may have changed its transcript format. Please open an issue.");
+  else if (d && d.lines > 0 && d.badJson / d.lines > 0.05) warn(`${d.badJson} of ${d.lines} transcript lines could not be parsed; the numbers may be too low.`);
+  if (stats.partial) warn(`your history starts on ${stats.from}, so the video says "since" that date instead of showing the whole year.`);
+  if (stats.lowData) warn(`only ${stats.spanDays} days and ${stats.prompts} prompts found. Claude Code deletes old transcripts after a while (cleanupPeriodDays in ~/.claude/settings.json); raise it to keep more history for next time.`);
+}
+
 if (args["stats-only"]) (console.log(JSON.stringify(stats, null, 2)), process.exit(0));
 
 // What will be visible on screen: printed every time so nothing is a surprise before you post it.

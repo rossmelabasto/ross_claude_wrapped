@@ -2,6 +2,27 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [0.4.0] - 2026-12-04
+
+### Added
+- Streak scene with a calendar heatmap of every day, the longest run outlined, and your busiest weekday.
+- Longest session (active time) on the messages scene.
+- Portuguese and French (`--lang pt|fr`); stop words for pt, fr, de and it in "word of the year".
+- New persona trait "weekend warrior".
+- `--prices in,out,cacheRead,cacheWrite` for an optional, user-supplied cost estimate.
+- Warnings in the CLI: short or partial history (with how to raise `cleanupPeriodDays`) and unrecognised or unparseable transcripts.
+- Render tests (`npm run test:render`, also in CI): every scene and card with normal, empty and very long data, plus the CLI end to end.
+- npm packaging (`files`, `prepublishOnly`); `npx github:rossmelabasto/ross_claude_wrapped` works.
+- Site: static pages `/` and `/es/` with hreflang, sitemap, robots, 404, a real terminal capture and accessibility fixes.
+
+### Changed
+- The intro says "SINCE <date>" when the history does not cover the whole year (no more "YOUR 2026" for 2 months of data).
+- Only human-typed prompts are counted (`origin.kind`, `promptSource`), so automated `claude -p` calls no longer inflate numbers.
+- The home folder (`~`) no longer counts as a project when deciding the "orchestrator" persona.
+- Empty data no longer renders blank panels: scenes fall back to the busiest weekday or the longest session; no "0.0 days without sleep".
+- Larger text on the share cards for phone screens.
+- README and skill are explicit that the skill is an instruction, not a technical lock.
+
 ## [0.3.1] - 2026-12-03
 
 ### Fixed
