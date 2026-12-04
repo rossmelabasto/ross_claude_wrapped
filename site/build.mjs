@@ -42,6 +42,6 @@ await writeFile(
 );
 await writeFile(
   join(dist, "_headers"),
-  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n`,
+  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/assets/*\n  Cache-Control: public, max-age=3600, must-revalidate\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n`,
 );
 console.log(`built ${Object.keys(pages).length} pages + 404, robots, sitemap -> ${dist}`);

@@ -5,6 +5,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow
 ## [0.4.1] - 2026-12-04
 
 ### Fixed
+- Site: assets are cached for one hour and revalidated (they were marked immutable, so returning visitors would have kept old demos); the link-preview image no longer puts the title over the cards.
 - Reading time: the one-liners and secondary lines now appear by about two seconds into each scene instead of at the very end, so they stay on screen long enough to read.
 - Contrast: key lines (such as "53% of your messages: 8 pm to 5 am") sit on a dark translucent pill instead of directly over the background art; body text has a soft dark halo and the backdrop is darker behind the text.
 

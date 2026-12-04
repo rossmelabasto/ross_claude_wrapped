@@ -1,6 +1,6 @@
 # Handoff: add claude-wrapped to the portfolio
 
-For the session that works in `~/code/ross_portfolio` (read its `CLAUDE.md` and `docs/CONTINUAR.md` first). Nothing has been changed in that repo: this is the prepared entry. State: 2026-12-03, project v0.3.0.
+For the session that works in `~/code/ross_portfolio` (read its `CLAUDE.md` and `docs/CONTINUAR.md` first). Nothing has been changed in that repo: this is the prepared entry. State: 2026-12-04, project v0.4.1.
 
 ## Facts you can rely on (verified)
 - Live: https://claude-wrapped.rossmel.com (Cloudflare Pages, project `ross-claude-wrapped`, static, EN/ES).
