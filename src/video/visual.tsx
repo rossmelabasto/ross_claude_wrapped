@@ -100,7 +100,7 @@ export const Backdrop: React.FC<{ p: Palette; v?: number }> = ({ p, v = 0 }) => 
   return (
     <div style={{ position: "absolute", inset: 0, background: charcoal, overflow: "hidden" }}>
       {layouts[v % layouts.length]}
-      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 55%, rgba(23,23,26,0.45) 0%, rgba(23,23,26,0) 75%)" }} />
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 55%, rgba(23,23,26,0.6) 0%, rgba(23,23,26,0) 80%)" }} />
       <Grain />
     </div>
   );
@@ -114,7 +114,7 @@ export const Display: React.FC<{ children: React.ReactNode; size: number; color?
 
 /** Body line with the key words highlighted: pass `<b>` children. */
 export const Body: React.FC<{ children: React.ReactNode; size?: number; style?: React.CSSProperties }> = ({ children, size = 44, style }) => (
-  <div style={{ fontFamily: font, fontWeight: 400, fontSize: size, lineHeight: 1.4, color: "rgba(255,255,255,0.86)", ...style }}>{children}</div>
+  <div style={{ fontFamily: font, fontWeight: 400, fontSize: size, lineHeight: 1.4, color: "rgba(255,255,255,0.94)", textShadow: "0 2px 16px rgba(10,10,12,0.85), 0 0 3px rgba(10,10,12,0.6)", ...style }}>{children}</div>
 );
 
 /** Four-point sparkle, as on the collectible cards. */

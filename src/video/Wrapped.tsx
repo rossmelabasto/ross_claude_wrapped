@@ -29,7 +29,10 @@ const sceneLength = (i: number) => (i === SCENES - 1 ? LAST_SCENE : SCENE);
 const Pop: React.FC<{ d?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ d = 0, children, style }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const s = spring({ frame: frame - d, fps, config: { damping: 22, stiffness: 90, mass: 1 } });
+  // Late delays are compressed: the next scene starts covering this one at frame ~126, and a one-liner needs
+  // ~2.5 s on screen, so everything must be in by ~frame 55 (d=132 -> 52, d=90 -> 39, d=30 -> 21).
+  const eff = d <= 30 ? d * 0.7 : 21 + (d - 30) * 0.3;
+  const s = spring({ frame: frame - eff, fps, config: { damping: 24, stiffness: 130, mass: 1 } });
   return <div style={{ opacity: Math.min(1, s * 1.5), transform: `translateY(${(1 - s) * 60}px)`, ...style }}>{children}</div>;
 };
 
@@ -82,6 +85,11 @@ const Scene: React.FC<{ i: number; p: Palette; v: number; children: React.ReactN
   );
 };
 
+/** A line of text on a dark translucent pill: guaranteed contrast over any background art. */
+const Chip: React.FC<{ children: React.ReactNode; size?: number; style?: React.CSSProperties }> = ({ children, size = 38, style }) => (
+  <div style={{ alignSelf: "flex-start", fontFamily: font, fontWeight: 400, fontSize: size, lineHeight: 1.35, color: "#fff", background: "rgba(14,14,18,0.78)", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 30, padding: "14px 30px", backdropFilter: "blur(12px)", ...style }}>{children}</div>
+);
+
 /** Dark rounded panel used for lists and stat tiles. */
 const Panel: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
   <div style={{ background: "rgba(20,20,24,0.62)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 44, padding: "34px 38px", backdropFilter: "blur(14px)", ...style }}>{children}</div>
@@ -117,8 +125,8 @@ const Messages: React.FC = () => {
       <Display size={fitDisplay(String(stats.prompts).length + 1, 300)} color={p.main} style={{ marginTop: 20 }}><Count to={stats.prompts} /></Display>
       <Pop d={30}><Display size={110} color="#fff" weight={700}>{t.messages.unit}</Display></Pop>
       <Pop d={50} style={{ marginTop: 50 }}><Body size={42}><B>{stats.sessions}</B> {t.messages.sessions} · <B>{stats.activeDays}</B> {t.messages.activeDays}</Body></Pop>
-      {stats.longestSession.minutes >= 30 && <Pop d={60} style={{ marginTop: 14 }}><Body size={38}>{t.messages.longest(duration(stats.longestSession.minutes))}</Body></Pop>}
-      <Pop d={68} style={{ marginTop: 40 }}><Body size={36} style={{ opacity: 0.7 }}>{t.quip.messages}</Body></Pop>
+      {stats.longestSession.minutes >= 30 && <Pop d={60} style={{ marginTop: 14 }}><Chip>{t.messages.longest(duration(stats.longestSession.minutes))}</Chip></Pop>}
+      <Pop d={68} style={{ marginTop: 40 }}><Chip>{t.quip.messages}</Chip></Pop>
     </Scene>
   );
 };
@@ -134,7 +142,7 @@ const Hours: React.FC = () => {
       <Pop><Body size={46}>{t.hours.kicker}</Body></Pop>
       <Display size={fitDisplay(fmt(stats.activeHours, 1).length, 280)} color={p.main} style={{ marginTop: 20 }}><Count to={stats.activeHours} dec={1} /></Display>
       <Pop d={30}><Display size={fitDisplay(t.hours.unit.length, 100)} color="#fff" weight={700}>{t.hours.unit}</Display></Pop>
-      {days >= 1 && <Pop d={50} style={{ marginTop: 44 }}><Body size={40}>{t.hours.sleep(fmt(days, 1))}</Body></Pop>}
+      {days >= 1 && <Pop d={50} style={{ marginTop: 44 }}><Chip>{t.hours.sleep(fmt(days, 1))}</Chip></Pop>}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 16, marginTop: 40 }}>
         {Array.from({ length: cells }).map((_, k) => {
           const filled = Math.min(1, Math.max(0, days - k));
@@ -146,7 +154,7 @@ const Hours: React.FC = () => {
           );
         })}
       </div>
-      <Pop d={90} style={{ marginTop: 36 }}><Body size={34} style={{ opacity: 0.7 }}>{t.quip.hours}</Body></Pop>
+      <Pop d={90} style={{ marginTop: 36 }}><Chip>{t.quip.hours}</Chip></Pop>
     </Scene>
   );
 };
@@ -210,7 +218,7 @@ const Word: React.FC = () => {
           ))}
         </Panel>
       </Pop>
-      {stats.polite > 0 && <Pop d={90} style={{ marginTop: 34 }}><Body size={38}>{t.word.polite(fmt(stats.polite))}</Body></Pop>}
+      {stats.polite > 0 && <Pop d={90} style={{ marginTop: 34 }}><Chip>{t.word.polite(fmt(stats.polite))}</Chip></Pop>}
     </Scene>
   );
 };
@@ -238,7 +246,7 @@ const PeakHour: React.FC = () => {
         {[0, 6, 12, 18].map((x) => <span key={x}>{t.hourLabel(x)}</span>)}
         <span>{t.hourLabel(23)}</span>
       </div>
-      <Pop d={90} style={{ marginTop: 44 }}>{night >= 30 ? <Body size={38}><B c={p.main}>{night}%</B> {t.peak.owl(night).replace(/^\d+ ?%\s*/, "")}</Body> : <Body size={36} style={{ opacity: 0.7 }}>{t.quip.peak}</Body>}</Pop>
+      <Pop d={90} style={{ marginTop: 44 }}>{night >= 30 ? <Chip size={40}><B c={p.main}>{night}%</B> {t.peak.owl(night).replace(/^\d+ ?%\s*/, "")}</Chip> : <Chip>{t.quip.peak}</Chip>}</Pop>
     </Scene>
   );
 };
@@ -260,8 +268,8 @@ const Streak: React.FC = () => {
           <Display size={52} color="#fff" weight={700}>{dateLabel(stats.busiestDay.date, t.months)} · {fmt(stats.busiestDay.count)} {t.streak.msgs}</Display>
         </Panel>
       </Pop>
-      <Pop d={118} style={{ marginTop: 28 }}><Body size={36}>{t.streak.weekday(t.weekdays[Math.max(best, 0)])}</Body></Pop>
-      <Pop d={132} style={{ marginTop: 14 }}><Body size={32} style={{ opacity: 0.7 }}>{t.quip.streak}</Body></Pop>
+      <Pop d={118} style={{ marginTop: 28 }}><Chip>{t.streak.weekday(t.weekdays[Math.max(best, 0)])}</Chip></Pop>
+      <Pop d={132} style={{ marginTop: 14 }}><Chip>{t.quip.streak}</Chip></Pop>
     </Scene>
   );
 };
@@ -296,7 +304,7 @@ const Tools: React.FC = () => {
           })}
         </Panel>
       </Pop>
-      <Pop d={110} style={{ marginTop: 30 }}><Body size={34} style={{ opacity: 0.7 }}>{t.quip.tools}</Body></Pop>
+      <Pop d={110} style={{ marginTop: 30 }}><Chip>{t.quip.tools}</Chip></Pop>
     </Scene>
   );
 };
@@ -356,9 +364,9 @@ const Tokens: React.FC = () => {
           <Body size={32} style={{ marginTop: 8, opacity: 0.75 }}>{t.tokens.novelsSub}</Body>
         </Panel>
       </Pop>
-      {stats.cacheReadTokens > 1e8 && <Pop d={84} style={{ marginTop: 34 }}><Body size={36}>{t.tokens.cache(fmt(stats.cacheReadTokens / 1e9, 1))}</Body></Pop>}
-      {stats.costEstimate !== undefined && <Pop d={96} style={{ marginTop: 20 }}><Body size={36}>{t.tokens.cost(`$${fmt(stats.costEstimate, 0)}`)}</Body></Pop>}
-      <Pop d={110} style={{ marginTop: 20 }}><Body size={32} style={{ opacity: 0.7 }}>{t.quip.tokens}</Body></Pop>
+      {stats.cacheReadTokens > 1e8 && <Pop d={84} style={{ marginTop: 34 }}><Chip>{t.tokens.cache(fmt(stats.cacheReadTokens / 1e9, 1))}</Chip></Pop>}
+      {stats.costEstimate !== undefined && <Pop d={96} style={{ marginTop: 20 }}><Chip>{t.tokens.cost(`$${fmt(stats.costEstimate, 0)}`)}</Chip></Pop>}
+      <Pop d={110} style={{ marginTop: 20 }}><Chip>{t.quip.tokens}</Chip></Pop>
     </Scene>
   );
 };
@@ -394,7 +402,7 @@ const Folders: React.FC = () => {
           })}
         </Panel>
       </Pop>
-      <Pop d={110} style={{ marginTop: 30 }}><Body size={34} style={{ opacity: 0.7 }}>{t.folders.footnote} · {t.quip.folders}</Body></Pop>
+      <Pop d={110} style={{ marginTop: 30 }}><Chip>{t.folders.footnote} · {t.quip.folders}</Chip></Pop>
     </Scene>
   );
 };
