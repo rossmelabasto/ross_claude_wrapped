@@ -50,8 +50,9 @@ function humanText(entry) {
   if (Array.isArray(c)) c = c.filter((b) => b?.type === "text").map((b) => b.text).join(" ");
   if (typeof c !== "string") return null;
   const t = c.trim();
-  // newer Claude Code versions say who wrote the entry: only a human at the keyboard counts, not `claude -p` / the SDK
-  const origin = entry.origin?.kind;
+  // only a human at the keyboard counts, not `claude -p` / the SDK / task notifications
+  // newer Claude Code versions say who wrote the entry (origin.kind / turnOrigin) and how (promptSource)
+  const origin = entry.origin?.kind ?? entry.turnOrigin;
   if ((origin && origin !== "human") || entry.promptSource === "sdk") return null;
   if (!t || t.startsWith("<") || t.startsWith("[Request interrupted") || t.startsWith("This session is being continued") || t.startsWith("Caveat:")) return null;
   return t;

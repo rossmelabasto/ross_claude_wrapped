@@ -121,7 +121,7 @@ const Messages: React.FC = () => {
   const p = palettes.lilac;
   return (
     <Scene i={1} p={p} v={1}>
-      <Pop><Body size={46}>{t.messages.kicker}</Body></Pop>
+      <Pop><Chip size={42}>{t.messages.kicker}</Chip></Pop>
       <Display size={fitDisplay(String(stats.prompts).length + 1, 300)} color={p.main} style={{ marginTop: 20 }}><Count to={stats.prompts} /></Display>
       <Pop d={30}><Display size={110} color="#fff" weight={700}>{t.messages.unit}</Display></Pop>
       <Pop d={50} style={{ marginTop: 50 }}><Body size={42}><B>{stats.sessions}</B> {t.messages.sessions} · <B>{stats.activeDays}</B> {t.messages.activeDays}</Body></Pop>
@@ -139,7 +139,7 @@ const Hours: React.FC = () => {
   const cells = Math.max(1, Math.min(10, Math.ceil(days)));
   return (
     <Scene i={2} p={p} v={2}>
-      <Pop><Body size={46}>{t.hours.kicker}</Body></Pop>
+      <Pop><Chip size={42}>{t.hours.kicker}</Chip></Pop>
       <Display size={fitDisplay(fmt(stats.activeHours, 1).length, 280)} color={p.main} style={{ marginTop: 20 }}><Count to={stats.activeHours} dec={1} /></Display>
       <Pop d={30}><Display size={fitDisplay(t.hours.unit.length, 100)} color="#fff" weight={700}>{t.hours.unit}</Display></Pop>
       {days >= 1 && <Pop d={50} style={{ marginTop: 44 }}><Chip>{t.hours.sleep(fmt(days, 1))}</Chip></Pop>}
@@ -168,7 +168,7 @@ const WeekBody: React.FC<{ p: Palette }> = ({ p }) => {
   const best = wk.indexOf(max);
   return (
     <>
-      <Pop><Body size={46}>{t.week.kicker}</Body></Pop>
+      <Pop><Chip size={42}>{t.week.kicker}</Chip></Pop>
       <Pop d={8}><Display size={fitDisplay(t.weekdays[best].length, 200, 900)} color={p.main} style={{ marginTop: 20 }}>{t.weekdays[best]}</Display></Pop>
       <Pop d={22}><Display size={80} color="#fff" weight={300}>{fmt(max)} {t.week.unit}</Display></Pop>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 14, height: 360, marginTop: 56 }}>
@@ -205,7 +205,7 @@ const Word: React.FC = () => {
   if (stats.words.length === 0) return <Scene i={3} p={p} v={3}><WeekBody p={p} /></Scene>;
   return (
     <Scene i={3} p={p} v={3}>
-      <Pop><Body size={46}>{t.word.kicker}</Body></Pop>
+      <Pop><Chip size={42}>{t.word.kicker}</Chip></Pop>
       <Pop d={10} style={{ marginTop: 26 }}><Display size={fitDisplay(top.word.length, 230)} color={p.main} style={{ whiteSpace: "nowrap" }}>{top.word}</Display></Pop>
       <Pop d={24}><Display size={110} color="#fff" weight={300}>×<Count to={top.count} d={24} dur={50} /></Display></Pop>
       <Pop d={50} style={{ marginTop: 50 }}>
@@ -234,7 +234,7 @@ const PeakHour: React.FC = () => {
   const night = Math.round(([20, 21, 22, 23, 0, 1, 2, 3, 4].reduce((a, k) => a + h[k], 0) / total) * 100);
   return (
     <Scene i={4} p={p} v={0}>
-      <Pop><Body size={46}>{t.peak.kicker}</Body></Pop>
+      <Pop><Chip size={42}>{t.peak.kicker}</Chip></Pop>
       <Pop d={8}><Display size={260} color={p.main} style={{ marginTop: 10 }}>{t.hourLabel(peak)}</Display></Pop>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 7, height: 420, marginTop: 50 }}>
         {h.map((v, k) => {
@@ -258,7 +258,7 @@ const Streak: React.FC = () => {
   const best = wk.indexOf(Math.max(...wk, 0));
   return (
     <Scene i={5} p={p} v={1}>
-      <Pop><Body size={46}>{t.streak.kicker}</Body></Pop>
+      <Pop><Chip size={42}>{t.streak.kicker}</Chip></Pop>
       <Display size={300} color={p.main} style={{ marginTop: 20 }}><Count to={stats.longestStreak} /></Display>
       <Pop d={30}><Display size={fitDisplay(t.streak.unit.length, 100)} color="#fff" weight={700}>{t.streak.unit}</Display></Pop>
       <div style={{ marginTop: 44 }}><Heatmap days={stats.days} from={stats.from} to={stats.to} color={p.main} streak={stats.longestStreak} start={40} /></div>
@@ -283,7 +283,7 @@ const Tools: React.FC = () => {
   if (rows.length === 0) return <Scene i={6} p={p} v={2}><LongestBody p={p} /></Scene>;
   return (
     <Scene i={6} p={p} v={2}>
-      <Pop><Body size={46}>{t.tools.kicker}</Body></Pop>
+      <Pop><Chip size={42}>{t.tools.kicker}</Chip></Pop>
       <Display size={fitDisplay(fmt(stats.toolCalls).length, 240)} color={p.main} style={{ marginTop: 20 }}><Count to={stats.toolCalls} /></Display>
       <Pop d={26}><Display size={96} color="#fff" weight={700}>{t.tools.unit}</Display></Pop>
       <Pop d={44} style={{ marginTop: 44 }}>
@@ -323,7 +323,7 @@ const Models: React.FC = () => {
   let acc = 0;
   return (
     <Scene i={7} p={p} v={3}>
-      <Pop><Body size={46}>{t.models.kicker}</Body></Pop>
+      <Pop><Chip size={42}>{t.models.kicker}</Chip></Pop>
       <Pop d={8}><Display size={fitDisplay(models[0]?.name.length ?? 6, 170)} color={p.main} style={{ marginTop: 14, whiteSpace: "nowrap" }}>{models[0]?.name}</Display></Pop>
       <div style={{ display: "flex", justifyContent: "center", marginTop: 40 }}>
         <svg width={600} height={600} viewBox="-300 -300 600 600" style={{ transform: "rotate(-90deg)" }}>
@@ -355,7 +355,7 @@ const Tokens: React.FC = () => {
   const novels = Math.max(1, Math.round((stats.outputTokens * 0.75) / 80000));
   return (
     <Scene i={8} p={p} v={1}>
-      <Pop><Body size={46}>{t.tokens.kicker}</Body></Pop>
+      <Pop><Chip size={42}>{t.tokens.kicker}</Chip></Pop>
       <Display size={fitDisplay(fmt(stats.outputTokens / 1e6, 1).length + 1, 250, 900)} color={p.main} style={{ marginTop: 20 }}><Count to={stats.outputTokens / 1e6} dec={1} dur={70} />M</Display>
       <Pop d={30}><Display size={100} color="#fff" weight={700}>{t.tokens.unit}</Display></Pop>
       <Pop d={56} style={{ marginTop: 50 }}>
@@ -379,7 +379,7 @@ const Folders: React.FC = () => {
   const max = Math.max(...rows.map((r) => r.count), 1);
   return (
     <Scene i={9} p={p} v={2}>
-      <Pop><Body size={46}>{t.folders.kicker}</Body></Pop>
+      <Pop><Chip size={42}>{t.folders.kicker}</Chip></Pop>
       <Pop d={8}><Display size={fitDisplay(t.folders.title.length, 130)} color={p.main} style={{ marginTop: 14 }}>{t.folders.title}</Display></Pop>
       <Pop d={30} style={{ marginTop: 46 }}>
         <Panel style={{ padding: "26px 38px" }}>

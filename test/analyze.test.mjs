@@ -195,3 +195,26 @@ describe("helpers", () => {
     assert.deepEqual(Object.keys(demo).sort(), Object.keys(real).sort());
   });
 });
+
+// A transcript shaped like the ones current Claude Code writes (same fields, invented text and paths).
+describe("real-shaped transcript fixture", () => {
+  it("counts only human prompts, each assistant message once, and ignores unknown lines", async () => {
+    const { mkdtemp, mkdir, copyFile, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join, dirname } = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const tmp = await mkdtemp(join(tmpdir(), "wrapped-fixture-"));
+    try {
+      await mkdir(join(tmp, "-home-someone-code-demo-app"));
+      await copyFile(join(dirname(fileURLToPath(import.meta.url)), "fixtures/real-shape.jsonl"), join(tmp, "-home-someone-code-demo-app", "s.jsonl"));
+      const s = await analyze({ projectsDir: tmp, year: 2026 });
+      assert.equal(s.prompts, 3); // typed, queued and the old-format one; sdk, task-notification and isMeta are out
+      assert.equal(s.toolCalls, 3); // Read, Edit and Bash; the streamed duplicate counts once
+      assert.deepEqual(s.models.map((m) => m.count), [2]);
+      assert.equal(s.outputTokens, 800);
+      assert.equal(s.diagnostics.badJson, 1);
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+});

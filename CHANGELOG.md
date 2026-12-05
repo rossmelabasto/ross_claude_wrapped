@@ -2,6 +2,18 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [0.4.2] - 2026-12-04
+
+### Fixed
+- The Spanish page loaded its fonts from `/es/fonts/` (404) and fell back to a system font; font URLs are now absolute.
+- Scene titles ("Together you worked", "Claude did for you"...) sit on the same dark pill as the key lines, so they stay readable over the rings.
+- The analyzer also honours `turnOrigin` (task notifications and peer messages are not your prompts), as newer Claude Code versions write it.
+
+### Added
+- A transcript fixture with the real field layout (invented text) and a test for it: human prompts only, streamed duplicates once, bad lines counted.
+- Site: `<main>` landmark and correct image proportions (Lighthouse 100 / 99 / 96 / 100).
+- Demo videos in Portuguese and French attached to the release.
+
 ## [0.4.1] - 2026-12-04
 
 ### Fixed
